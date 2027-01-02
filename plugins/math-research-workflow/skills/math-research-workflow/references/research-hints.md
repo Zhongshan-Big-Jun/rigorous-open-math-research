@@ -40,7 +40,7 @@ Cross-link the replacement and old version. Recheck affected deductions. Changed
 
 ## lean · What did the machine establish?
 
-Prioritize reused premises. Check retained results in Lean now against the original type and inspect axioms. Save blocked targets, reason and revisit condition. Continue independent or explicitly conditional exploration.
+Lean is optional. When formalizing, build locally and compare declarations and axioms to the original claims. Share only source and a note giving actual results and limits. Save blocked targets, reason and revisit condition. Continue independent or explicitly conditional exploration.
 
 Use [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures), [Palomar](https://palomar-registry.org/) and the project to locate targets and revisions. Compare definitions, full elaborated types, proof bodies, build receipts and #print axioms. Distinguish a placeholder, a special case, a different proof and the claimed route.
 

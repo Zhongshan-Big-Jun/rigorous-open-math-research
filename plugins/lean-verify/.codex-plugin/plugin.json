@@ -1,7 +1,7 @@
 {
   "name": "lean-verify",
-  "version": "2.46.0",
-  "description": "Develop Lean proofs, verify selected declarations and document the compiler result, premises and axiom closure. Independent review is optional.",
+  "version": "2.47.0",
+  "description": "Optional author-side Lean 4 tools. Check exact declarations, document premises and axiom closure independently of MathDesk.",
   "author": {
     "name": "xsoc1"
   },
@@ -17,7 +17,7 @@
   "interface": {
     "displayName": "Lean Verify",
     "shortDescription": "Proof development, precise targets and checked evidence",
-    "longDescription": "Develop Lean proofs, verify selected declarations and document the compiler result, premises and axiom closure. Independent review is optional.",
+    "longDescription": "Optional author-side Lean 4 tools. Check exact declarations, document premises and axiom closure independently of MathDesk.",
     "developerName": "xsoc1",
     "category": "Developer Tools",
     "capabilities": [],

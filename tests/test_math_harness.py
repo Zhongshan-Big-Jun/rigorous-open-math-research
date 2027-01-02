@@ -16,8 +16,12 @@ MANAGE = REPO / "plugins/manage-math-research-program/skills/manage-math-researc
 PYTHON = [sys.executable, "-B", "-X", "utf8"]
 
 
-def command(*Args, Data=None, Failure=False):
-	Run = subprocess.run([*PYTHON, str(CLI), *map(str, Args)], capture_output=True,
+def author(*Args, Failure=False):
+	return command(*Args,Failure=Failure,Script=REPO/"plugins/lean-verify/scripts/lean_project.py")
+
+
+def command(*Args, Data=None, Failure=False, Script=CLI):
+	Run = subprocess.run([*PYTHON, str(Script), *map(str, Args)], capture_output=True,
 		input=json.dumps(Data).encode() if Data is not None else None,
 		timeout=240 if Args[0]=="lean" and "--output" in Args else 30)
 	if(bool(Run.returncode) != Failure or b"Traceback" in Run.stderr):
@@ -138,7 +142,7 @@ class HandoffTests(unittest.TestCase):
 
 	def test_active_stage_is_only_a_local_counter(self):
 		Args = self.lean_fixture()
-		command(*Args)
+		author(*Args)
 		File = self.Root/"state/lean-progress.json"
 		Data = json.loads(File.read_bytes())
 		Run = "b"*32
@@ -164,48 +168,48 @@ class HandoffTests(unittest.TestCase):
 	def test_lean_planning_does_not_scan_the_paper_for_assertions(self):
 		Args = self.lean_fixture()
 		self.Paper.write_text("证明。\n这是定理，但不保证逆向成立。\n~~~\n反例\n~~~\n若 $n=0$，则基的大小为 1。",encoding="utf8")
-		Plan = command(*Args)["lean"]
+		Plan = author(*Args)["lean"]
 		self.assertEqual(Plan["status"],"planned")
 		self.assertNotIn("attention",Plan)
 		self.assertNotIn("declarations",Plan)
 
 	def test_resume_frozen_lean_result(self):
 		Args = self.lean_fixture()
-		self.assertEqual(command(*Args)["lean"]["status"],"planned")
+		self.assertEqual(author(*Args)["lean"]["status"],"planned")
 		self.assertEqual(command("brief",*self.Project)["lean"]["current"]["claim"],"sum")
-		self.assertIn("pending",command(*Args,"--claim","other",Failure=True)["error"])
-		self.assertIn("separate",command(*Args,"--output",self.Root,Failure=True)["error"])
-		self.assertIn("error",command(*Args,"--targets","../roots.json",Failure=True))
+		self.assertIn("pending",author(*Args,"--claim","other",Failure=True)["error"])
+		self.assertIn("separate",author(*Args,"--output",self.Root,Failure=True)["error"])
+		self.assertIn("error",author(*Args,"--targets","../roots.json",Failure=True))
 		self.assertEqual(command("record",*self.Project,Data=self.Note)["status"],"recorded")
 		self.Paper.write_text("Changed statement.",encoding="utf-8")
-		self.assertIn("--revise",command(*Args,Failure=True)["error"])
-		self.assertEqual(command(*Args,"--revise","fix statement")["lean"]["status"],"planned")
+		self.assertIn("--revise",author(*Args,Failure=True)["error"])
+		self.assertEqual(author(*Args,"--revise","fix statement")["lean"]["status"],"planned")
 		self.Targets.write_text(self.Targets.read_text().replace("0 + n","1 + n"))
-		self.assertIn("--revise",command(*Args,Failure=True)["error"])
+		self.assertIn("--revise",author(*Args,Failure=True)["error"])
 		self.assertEqual(len(json.loads((self.Root/"state/lean-progress.json").read_bytes())["revisions"]),1)
 
 	def test_suspend_and_restore_without_rebinding(self):
 		Args = self.lean_fixture()
-		First = command(*Args)["lean"]
+		First = author(*Args)["lean"]
 		Switch = ["lean",*self.Project,"--claim","sum"]
 		Pause = ["--suspend","math","--reason","Need induction","--until","induction lemma"]
-		command(*Switch,*Pause)
-		command(*Args,Failure=True)
-		command(*Args,"--claim","another")
+		author(*Switch,*Pause)
+		author(*Args,Failure=True)
+		author(*Args,"--claim","another")
 		Info = command("brief",*self.Project)["lean"]
 		self.assertEqual(Info["current"]["claim"],"another")
 		self.assertEqual(Info["suspended"][0]["until"],"induction lemma")
-		command(*Switch,"--resume",Failure=True)
-		command(*Switch,"--claim","another",*Pause)
+		author(*Switch,"--resume",Failure=True)
+		author(*Switch,"--claim","another",*Pause)
 		self.Paper.write_text("changed")
-		self.assertEqual(command(*Switch,"--resume")["lean"],First)
-		self.assertIn("--revise",command(*Args,Failure=True)["error"])
+		self.assertEqual(author(*Switch,"--resume")["lean"],First)
+		self.assertIn("--revise",author(*Args,Failure=True)["error"])
 		File = self.Root/"state/lean-progress.json"
 		Record = json.loads(File.read_bytes())
 		self.assertEqual(Record["checked"],{})
 		Record["current"]["status"] = "checking"
 		File.write_text(json.dumps(Record))
-		self.assertIn("reconcile",command(*Switch,*Pause,Failure=True)["error"])
+		self.assertIn("reconcile",author(*Switch,*Pause,Failure=True)["error"])
 
 	def test_living_sections_and_quarantine(self):
 		import shutil
@@ -377,13 +381,13 @@ class HandoffTests(unittest.TestCase):
 		command("record",*self.Project,Data=dict(self.Note,kind="lemma"))
 		self.assertEqual(command("brief",*self.Project)["lean"]["inspect_first"],[dict(id="r-1",title="Q1")])
 		Args = self.lean_fixture()
-		command(*Args)
+		author(*Args)
 		Pathname = self.Root/"state/lean-progress.json"
 		Data = json.loads(Pathname.read_bytes())
 		Data["current"].update(status="checking",run="interrupted")
 		Pathname.write_text(json.dumps(Data))
 		self.assertEqual(command("brief",*self.Project)["lean"]["current"]["run"],"interrupted")
-		self.assertIn("reconcile",command(*Args,"--output",self.Base/"logs",Failure=True)["error"])
+		self.assertIn("reconcile",author(*Args,"--output",self.Base/"logs",Failure=True)["error"])
 		self.assertFalse((self.Base/"logs").exists())
 
 	def test_auxiliary_check_does_not_hide_a_returned_paper(self):
@@ -470,15 +474,15 @@ class HandoffTests(unittest.TestCase):
 			"--lean",os.environ["LEAN_VERIFY_REAL_LEAN"],"--lake",os.environ.get("LEAN_VERIFY_REAL_LAKE","lake")]
 		Source = self.Root/"Main.lean"
 		Source.write_text("theorem Generic.result (n : Nat) : n = n := rfl\n")
-		Bad = command(*Args,Failure=True)["lean"]
+		Bad = author(*Args,Failure=True)["lean"]
 		self.assertEqual(Bad["status"],"incomplete")
 		Failure = json.loads(Path(Bad["log"]).read_bytes())
 		self.assertIn("lean-progress/v1 verify 0 1",Path(Bad["diagnostics"]).read_text(encoding="utf8"))
 		self.assertEqual(Failure["targets"][0]["machine"]["status"],"passed")
 		self.assertFalse(Failure["targets"][0]["exact_root_passed"])
-		self.assertIn("pending",command(*Args,"--claim","second",Failure=True)["error"])
+		self.assertIn("pending",author(*Args,"--claim","second",Failure=True)["error"])
 		Source.write_text("theorem Generic.result (n : Nat) : 0 + n = n := Nat.zero_add n\n")
-		Good = command(*Args)["lean"]
+		Good = author(*Args)["lean"]
 		self.assertEqual(Good["status"],"checked_targets")
 		self.assertNotEqual(Bad["run"],Good["run"])
 		self.assertTrue(Path(Bad["log"]).exists())
@@ -488,7 +492,7 @@ class HandoffTests(unittest.TestCase):
 		self.assertEqual(Request["target_list_sha256"],Good["target_list_sha256"])
 		self.assertEqual(command("brief",*self.Project)["lean"]["delivery"]["state"],"register")
 		self.assertNotIn("current",command("brief",*self.Project)["lean"])
-		self.assertEqual(command(*self.lean_fixture(),"--claim","second")["lean"]["status"],"planned")
+		self.assertEqual(author(*self.lean_fixture(),"--claim","second")["lean"]["status"],"planned")
 
 	def review(self, **Request):
 		return command("review",*self.Project,Data=Request)["review"]
@@ -595,7 +599,7 @@ class HandoffTests(unittest.TestCase):
 		self.review(id="a",audit="audit.md",paper="result.md",registered="sum")
 		Update = dict(id="a",report="scope.md",decision="covered")
 		command("review",*self.Project,Data=Update,Failure=True)
-		command(*Args,"--output",self.Base/"check","--direct","--lean",os.environ["LEAN_VERIFY_REAL_LEAN"],
+		author(*Args,"--output",self.Base/"check","--direct","--lean",os.environ["LEAN_VERIFY_REAL_LEAN"],
 			"--lake",os.environ.get("LEAN_VERIFY_REAL_LAKE","lake"))
 		Info = json.loads(subprocess.check_output([*PYTHON,str(CLI.with_name("result_record.py")),str(self.Root),"--evidence","sum"]))["sum"]
 		self.assertEqual(Info["tier"],"unreviewed")

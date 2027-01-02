@@ -1,5 +1,9 @@
 # MathDesk
 
+## 0.11.0
+
+Use the author's own tools for proofs. The desk records verification notes and optional source files; it neither builds them nor requires a verifier.
+
 ## 0.10.0
 
 Use one claim model across registration and delivery. Detect changes to counterexample and revision targets; accept reordered reading links.

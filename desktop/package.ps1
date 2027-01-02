@@ -78,15 +78,14 @@ if(Test-Path "$PSScriptRoot/README.md"){
 	"."
 	"..\core"
 	"..\plugins\math-research-workflow\scripts"
-	"..\plugins\lean-verify\scripts"
 	"..\plugins\manage-math-research-program\skills\manage-math-research-program\scripts"
 	"..\plugins\manage-math-research-program\skills\manage-math-research-program\assets\blueprint-accepted-knowledge\tools"
 	"..\plugins\math-research-workflow\skills\math-research-workflow\scripts"
 ) | Set-Content "$Out/runtime/python314._pth" -Encoding ascii
-# Load Lean first in a fresh process. Importing the reader first would leave
-# already-loaded workflow modules outside the verifier's source binding.
-& "$Out/runtime/python.exe" -I -B -X utf8 -c "import lean_develop, lean_routes, proof_assembly, route_credit, research_assets, blueprint_query, performance_alert, writing; lean_develop.workflow_module()"
-if($LASTEXITCODE){throw "Bundled plugin imports or Lean workflow pairing failed"}
+# The reader renders candidates as source text. It cannot launch a verifier.
+if(Test-Path -LiteralPath "$Out/plugins/lean-verify"){throw "Unexpected optional compiler in MathDesk"}
+& "$Out/runtime/python.exe" -I -B -X utf8 -c "import assembly_text, proof_assembly, route_credit, research_assets, blueprint_query, performance_alert, writing"
+if($LASTEXITCODE){throw "Bundled reader imports failed"}
 & "$Out/runtime/python.exe" -I -B -X utf8 -c "from pathlib import Path; import sys,desk_runtime,project_view,research_notes,public_digest,yaml; public_digest.read(public_digest.BUNDLED); research_notes.apply(Path(sys.argv[1]).resolve(),{'sync':'*'}); Path(sys.argv[2]).write_bytes(research_notes.public_delivery.DEFAULTS.encode())" "$Out/example" "$Out/template/.gitignore"
 if($LASTEXITCODE){throw "Cannot prepare the built-in reader example"}
 & "$Out/runtime/python.exe" -I -B -X utf8 "$PSScriptRoot/notices.py" "$Out/third-party.txt" $Modules

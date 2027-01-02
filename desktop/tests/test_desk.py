@@ -514,6 +514,7 @@ class DeskTests(unittest.TestCase):
 		self.run_op("register",id="L",kind="result",title="标题",text="结论",needs=[],files=Files,base="")
 		Row = self.run_op("snapshot")["claims"][0]
 		self.assertEqual(Row["check"]["code"],"reported")
+		self.assertNotIn("L",[D["id"] for D in self.run_op("snapshot")["lean"]["debt"]])
 		self.assertEqual(Row["check"]["verification"]["build"],"unbuilt")
 		self.assertEqual(Row["files"][-1]["locator"],"核验说明")
 		import delivery_flow

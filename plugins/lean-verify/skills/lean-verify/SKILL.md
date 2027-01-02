@@ -5,12 +5,12 @@ description: Develop Lean 4 proofs, check exact statements and transitive axioms
 
 # Lean verification
 
-During research use [proof development](references/v2-development.md) for
+Use the scripts in this plugin directly, not a project copy or the MathDesk CLI. For a trusted Lake project, ordinary local compilation is enough for author feedback. Use [proof development](references/v2-development.md) for
 library search and interface probes. Use `develop check` for diagnostics
 with prepared imports, `trial` and `save` for guarded edits. Warm compiler sessions are fine. No submission paperwork.
 Pin all main statements first. Return lemmas to their consumers. For
 `assemble` candidates check the actual root and every premise. Check requested
-targets with workflow `lean` (isolated batches) or `lean_develop.py verify`.
+targets with `lean_develop.py verify`. For an existing workflow batch see [author-side tools](references/v2-development.md#author-side-tools).
 Switch only at a concrete blocker, not a failed tactic.
 
 For a result, write the intended Lean type from the original problem before

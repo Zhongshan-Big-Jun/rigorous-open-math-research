@@ -140,7 +140,7 @@ export function Storage({root,close,claims,open}:{root:string,close:()=>void,cla
 				<div className="space-foot"><button className="outline" onClick={()=>preview(undefined)}>取消</button>
 					<button className={"primary"+(["empty","deduplicate"].includes(plan.body.operation)?" danger":"")} onClick={apply}>{headings[plan.body.operation]}</button></div>
 			</div>:<>
-				<div className="space-tabs">{[["files","空间占用"],["archive","归档与恢复"],["settings","共享与策略"]].map(([k,t])=>
+				<div className="space-tabs">{[["files","空间占用"],["archive","归档与恢复"],["settings","归档策略"]].map(([k,t])=>
 					<button key={k} aria-pressed={tab===k} onClick={()=>change(k)}>{t}{k==="archive"&&!!history.length?" · "+history.length:""}</button>)}
 					<button title="重新分析" aria-label="重新分析" onClick={()=>read(scope)}><RefreshCw/></button></div>
 				{tab==="files"&&<>
@@ -177,8 +177,7 @@ export function Storage({root,close,claims,open}:{root:string,close:()=>void,cla
 				{tab==="settings"&&scan&&<>
 					<div className="space-row"><Settings2/><div><strong>自动归档自管批次</strong><p>仅处理开启后新建、完成独审并登记的自管批次。运行中、待退修及仍被引用的记录保留。</p></div>
 						<button role="switch" aria-checked={scan.automatic} className="outline" onClick={()=>prepare("policy")}>{scan.automatic?"已开启":"已关闭"}</button></div>
-					<h3>共享 Lean 环境</h3>
-					{!scan.environments.length&&<p>暂无共享环境。可通过本机命令行登记可信工具链和已编译的依赖。各项目的编译输出始终分开。</p>}
+					{!!scan.environments.length&&<h3>旧版登记的 Lean 环境</h3>}
 					{scan.environments.map(x=><div className="space-row" key={x.name}><HardDrive/><div><strong>{x.name}</strong>
 						<p>{x.toolchain} · {x.platform} · {x.packages} 个共享库目录</p><code>{x.sdk}</code>{x.library&&<code>{x.library}</code>}</div></div>)}
 				</>}

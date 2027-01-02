@@ -369,7 +369,7 @@ def prepare(Root, Row, Out, Options, Prior=None, *, LeanRoots=()):
 		Folder.rename(Out)
 	return dict(status="draft",workspace=str(Work),plan=str(Out/"plan.json"),files=sorted(Files),
 		facts=[F["id"] for F in Draft["facts"]],batches=len(Batches),
-		next="核对清单和定义，交由 lean_submission.py prepare 及 readback 检查。" if Batches else "请提供真实核验批次；这份草案不能送审。")
+		next="核对清单和定义；需要正式封装时，另用作者端 lean-verify 的 lean_submission.py 复查。" if Batches else "请提供真实核验批次；这份草案不能送审。")
 
 
 def run(Root, Args):

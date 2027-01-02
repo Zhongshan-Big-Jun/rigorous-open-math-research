@@ -1,8 +1,5 @@
 """Assemble fixed claims from current reviewed inputs. Preparing never runs Lean."""
-import json
 import re
-import subprocess
-import sys
 
 import reading_materials as reading
 import research_state as state
@@ -220,15 +217,8 @@ def manuscript(Info, Index, Tree, Order):
 
 
 def candidate(Root, Info, Index, Tree, Order):
-	import lean_step
-	Tool = lean_step.verifier().with_name("lean_routes.py")
-	check(Tool.is_file(),"请安装配套的 lean-verify 插件")
-	Proc = subprocess.run([sys.executable,"-B","-X","utf8",str(Tool),"--compose"],
-		input=state.json_bytes(Tree),capture_output=True,**state.hidden_child_options())
-	if(not Proc.stdout):
-		raise ValueError(Proc.stderr.decode("utf8",errors="replace")[:500])
-	Result = json.loads(Proc.stdout)
-	check(Proc.returncode==0 and Result.get("status")=="candidate",Result.get("reason","无法生成候选"))
+	from assembly_text import compose
+	Result = compose(Tree)
 	Record = Index[Info["goal"]]
 	Plan = Record["assembly"]
 	Name = "Join"+Plan["result"]+".lean"
@@ -252,86 +242,10 @@ def prepare(Root, Key, Version=None):
 		for Name,Raw in Files.items():
 			state.preserve_blob(reading.local(Root,Dir+"/"+Name),Raw)
 		state.preserve_blob(reading.local(Root,Dir+"/request.json"),state.json_bytes(Request))
-	return dict(Info,state="prepared",folder=Dir,next="请先审查源代码和目标类型，再在独立 Lean 工作目录核验；尚未证明。")
-
-
-def verify(Root, Args):
-	"""Only the explicit local execution path can enter a compiler. Verify the same bytes again on return."""
-	import lean_step
-	check(Args.ticket and Args.lean_project,"请先准备并核对本版任务，指定 --ticket 和独立的 --lean-project")
-	Info,Index,Tree,Order = inspect_project(Root,Args.claim)
-	check(Info["state"]=="ready" and Info["version"]==Args.ticket,"组装任务已失效，请复查目标和前提")
-	check(not Info["relative"],"依赖外部公理，须分别核查其声明、原文和查库记录，经相对封装复核，不进入严格自动核验")
-	Dir = location(Info)
-	File,Files = candidate(Root,Info,Index,Tree,Order)
-	Pointer = reading.local(Root,Dir+"/request.json")
-	Request = dict(schema="mathdesk/assembly-v1",**Info,files={K:state.digest(V) for K,V in Files.items()})
-	def current():
-		check(Pointer.read_bytes()==state.json_bytes(Request) and all(reading.local(Root,Dir+"/"+Name).read_bytes()==Body for Name,Body in Files.items()),"组装候选已经变化")
-	current()
-	Project = reading.local(Root,Args.lean_project)
-	check(Project.is_dir(),"请先准备可信的独立 Lean 工程")
-	def sources():
-		for K in Info["inputs"]:
-			Piece = Index[K]["check"]["piece"]
-			Pathname = reading.local(Project,Piece["file"])
-			check(Pathname.is_file() and state.file_hash(Pathname)==Piece["source"],"须使用已核对的同版原件: "+Piece["file"])
-	sources()
-	state.preserve_blob(reading.local(Project,File),Files["verification/"+File])
-	from argparse import Namespace
-	Opts = Namespace(**vars(Args))
-	Opts.claim,Opts.proof,Opts.targets = Info["result"],Dir+"/proof.md",Dir+"/verification/targets.json"
-	Opts.reason = Opts.until = Opts.suspend = Opts.resume = None
-	Outcome = lean_step.run(Root,Opts)
-	current()
-	sources()
-	check(reading.local(Project,File).read_bytes()==Files["verification/"+File],"已检查的组装文件改变")
-	check(inspect_project(Root,Args.claim)[0]==Info,"核验过程中前提有变化，请按新版本复查")
-	Response = dict(Info,state="incomplete",folder=Dir,lean=Outcome)
-	if(Outcome["status"]=="checked_targets"):
-		Response["state"] = "checked_targets"
-		Response["next"] = "作者核验已完成。请由不同会话盲读、比对，封装后才作为结论使用。"
-		if(Args.stage):
-			stage(Root,Info,Index,Files,File,Args.stage)
-			Response["draft"] = Info["result"]
-	return Response
-
-
-def stage(Root, Info, Index, Files, Name, Author):
-	"""Register one new unapproved manuscript without altering a question or previous proof."""
-	import project_modules as modules
-	Key = Info["result"]
-	Goal = Index[Info["goal"]]
-	Prefix = modules.RESULTS+Key+"/"
-	Row = dict(id=Key,kind="result",title=Goal["title"],text=Goal["assembly"]["statement"],
-		author_ids=[reading.require_text(Author,"author",200)],needs=Info["inputs"],
-		links=[dict(type="question",id=Goal["id"])],files=[])
-	for Pathname,Role,Locator in (("proof.md","proof","证明"),("verification/"+Name,"lean",Goal["assembly"]["declaration"]),
-		("verification/targets.json","build","targets")):
-		Row["files"].append(dict(path=Prefix+Pathname,role=Role,locator=Locator,sha256=state.digest(Files[Pathname])))
-	with state.writer_lock(reading.local(Root,".research-state/claims.lock")):
-		check(inspect_project(Root,Goal["id"])[0]==Info,"前提或成果编号已变化")
-		Target = reading.local(Root,Prefix+"claim.json" if modules.enabled(Root) else "state/claims.json")
-		Old = state.read_optional(Target)
-		results.bind(Row,Index,Root)
-		if(modules.enabled(Root)):
-			check(Old is None and modules.CLAIM.fullmatch(Prefix+"claim.json"),"成果目录已存在或编号无效")
-			Body = Row
-		else:
-			Body = json.loads(Old) if Old else dict(schema="mathdesk/claims-v1",claims=[])
-			Body["claims"].append(Row)
-		Raw = state.json_bytes(Body)
-		check(len(Raw)<=1_000_000,"登记文件过大")
-		for K,Bytes in Files.items():
-			state.preserve_blob(reading.local(Root,Prefix+K),Bytes)
-		state.atomic_write(Target,Raw,Old)
+	return dict(Info,state="prepared",folder=Dir,next="请在作者本地核对源码和目标类型，按实际编译情况登记。候选稿不授予核验等级。")
 
 
 def run(Root, Args):
-	if(Args.output):
-		check(not Args.prepare,"先准备任务，再分别核验")
-		return verify(Root,Args)
-	check(not Args.stage and not Args.ticket,"只有核验时才可指定 --stage 或 --ticket")
 	if(Args.prepare):
 		return prepare(Root,Args.claim)
 	return inspect_project(Root,Args.claim)[0]

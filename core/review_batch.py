@@ -140,7 +140,7 @@ def project(Root, Data, Targeted=False):
 		Paper = Item.get("paper")
 		Registered = Item.get("registered") or ""
 		Decision = Item.get("decision") or ""
-		if(Decision not in ("","covered","blocked","archive")):
+		if(Decision not in ("","reported","covered","blocked","archive")):
 			raise ValueError("未知审稿结论: "+K)
 		# Don't carry a previous seal over to an unregistered manuscript.
 		Target = Registered or ("" if Paper else Base)
@@ -167,7 +167,10 @@ def project(Root, Data, Targeted=False):
 		Code = coverage(Result,Paths,bool(Paper or Registered),Decision,Issues)
 		if(Decision and "report" not in Paths):
 			Issues.append("缺少覆盖说明")
-		if(Decision=="covered" and (not Registered or "paper" not in Paths)):
+		if(Decision=="reported" and (Code!="reported" or
+			Result.get("check",{}).get("verification",{}).get("path")!=Paths.get("report"))):
+			Issues.append("核验说明与登记版本不符")
+		if(Decision in ("reported","covered") and (not Registered or "paper" not in Paths)):
 			Issues.append("缺少修订登记")
 		if(Decision=="archive" and Paper):
 			Issues.append("已有修订稿, 请核对归档依据")

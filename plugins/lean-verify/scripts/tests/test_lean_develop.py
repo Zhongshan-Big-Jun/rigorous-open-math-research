@@ -563,11 +563,16 @@ class DevelopControls(unittest.TestCase):
 		self.assertEqual(workflow_scripts(Verifier), Workflow)
 		self.assertEqual(workflow_scripts(Cache / "lean-verify/scripts"), Cache / "math-research-workflow/scripts")
 
-		# The CLI and verifier normally run in separate Python processes.
+		# Only the author bridge looks up its pinned peer. The reader never
+		# locates or launches a verifier, even if multiple versions exist.
+		Newer = Cache/"lean-verify/next"
+		(Newer/".codex-plugin").mkdir(parents=True)
+		(Newer/".codex-plugin/plugin.json").write_text('{"name":"lean-verify","version":"next"}')
+		self.assertEqual(workflow_scripts(Newer/"scripts"),Workflow)
 		shutil.copytree(Plugins / "math-research-workflow/scripts", Workflow, ignore=shutil.ignore_patterns("__pycache__"))
-		Command = "import sys; sys.path.insert(0, sys.argv[1]); import lean_step; print(lean_step.verifier())"
+		Command = "import sys; sys.path.insert(0, sys.argv[1]); import lean_step; print(hasattr(lean_step,'verifier'))"
 		Selected = subprocess.check_output([sys.executable, "-I", "-B", "-X", "utf8", "-c", Command, str(Workflow)], encoding="utf-8")
-		self.assertEqual(Path(Selected.strip()), Verifier / "lean_develop.py")
+		self.assertEqual(Selected.strip(),"False")
 
 	def test_workflow_adapter_reuses_actual_local_job_interface(self):
 		Workflow = workflow_module()

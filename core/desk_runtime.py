@@ -7,9 +7,8 @@ PLUGINS = ROOT/"plugins"
 AGENT = ROOT/"agent/mathdesk/skills/mathdesk/SKILL.md"
 WORKFLOW = PLUGINS/"math-research-workflow/scripts"
 MANAGE = PLUGINS/"manage-math-research-program/skills/manage-math-research-program/scripts"
-LEAN = PLUGINS/"lean-verify/scripts"
 GUIDES = dict(workflow="math-research-workflow",assets="manage-math-research-program",
-	lean="lean-verify",methods="rigorous-open-math-research")
+	methods="rigorous-open-math-research")
 
 
 def distribution():
@@ -33,7 +32,9 @@ def toolkit(Cache):
 
 
 def guide(Topic, Project=None):
-	if(Topic=="writing"):
+	if(Topic=="lean"):
+		File = skill_file(GUIDES["workflow"]).parent/"references/author-checks.md"
+	elif(Topic=="writing"):
 		import writing_standard
 		File = Path(writing_standard.for_project(Project)["file"])
 	elif(Topic=="agent"):

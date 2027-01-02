@@ -55,10 +55,70 @@ class IndependentClient(unittest.TestCase):
 		self.assertEqual(Result["review_host"]["adapter"],"mathdesk.external/v1")
 		self.assertEqual(list(Root.iterdir()),[Root/"AGENTS.md"])
 
-	def test_develop_can_start_with_the_verifier_binding_enabled(self):
-		P = subprocess.run([*PYTHON,self.Script,"develop","--help"],cwd=self.Base,env=self.Env,
-			capture_output=True,check=True,timeout=50)
-		self.assertIn(b"--project",P.stdout)
+	def test_portable_desk_has_no_author_environment_or_verifier(self):
+		Info = self.call("info")
+		self.assertNotIn("lean-verify",Info["compatibility"])
+		self.assertFalse((self.Runtime/"plugins/lean-verify").exists())
+		Market = json.loads((self.Runtime/".agents/plugins/marketplace.json").read_bytes())
+		self.assertEqual({p["name"] for p in Market["plugins"]},{"mathdesk",*Info["compatibility"]})
+		for Tool in ("lean_develop.py","lean_profiles.py","lean_project.py","verify_lean_project.py","lean_runtime.py"):
+			self.assertFalse(list(self.Runtime.rglob(Tool)))
+		self.assertIn("verification.md",self.call("guide","lean")["text"])
+		Out = self.Base/"unused"
+		for Name in ("develop","submission","evidence","environment","lean"):
+			with self.subTest(name=Name):
+				Reply = self.call(Name,"--output",Out,Fail=True)
+				self.assertIn("guide lean",Reply["error"])
+		P = subprocess.run([*PYTHON,self.Script,"assemble","--project",self.Base,"--claim","Old","--output",Out],
+			cwd=self.Base,env=self.Env,capture_output=True,timeout=30)
+		self.assertNotEqual(P.returncode,0)
+		self.assertFalse(Out.exists())
+
+	def test_author_note_and_source_roundtrip_without_compiler(self):
+		Root = self.Base/"author"
+		Peer = self.Base/"reader"
+		self.call("init","--project",Root,"--title","Comparison","--question","What is reflexivity?")
+		shutil.copytree(Root,Peer)
+		Paper = Root/"research/results/Refl"
+		(Paper/"verification").mkdir(parents=True)
+		(Paper/"proof.md").write_text("# Reflexivity\n\nEvery natural number equals itself by reflexivity.\n",encoding="utf8")
+		(Paper/"verification/Refl.lean").write_text("theorem refl_example (n : Nat) : n = n := rfl\n")
+		(Paper/"verification.md").write_text("Verification status: Author check only\nScope: Equality on natural numbers\nLean build: not compiled\n",encoding="utf8")
+		Common = ["result",Root]
+		Row = self.call(*Common,"--template","Refl","--question","Q1")
+		Row.update(title="Reflexivity",text="For all natural n, n = n.")
+		Row["files"].append(dict(role="lean",path="research/results/Refl/verification/Refl.lean",locator="refl_example"))
+		Record = self.Base/"result.json"
+		Record.write_text(json.dumps(Row),encoding="utf8")
+		P = subprocess.run([*PYTHON,self.Script,*Common,"--bind","Refl","--input",Record],
+			cwd=self.Base,env=self.Env,capture_output=True,timeout=30)
+		self.assertEqual(P.returncode,0,(P.stdout,P.stderr))
+		Bag = self.Base/"handoff.zip"
+		self.call("flow","pack","--project",Root,"--claim","Refl","--output",Bag)
+		with zipfile.ZipFile(Bag) as Files:
+			self.assertFalse(any(n.endswith((".olean",".ilean","trial.json")) for n in Files.namelist()))
+		Args = ["flow","receive","--project",Peer,"--from",Bag]
+		Plan = self.call(*Args)
+		self.assertEqual(self.call(*Args,"--confirm",Plan["token"])["added"],["Refl"])
+		Check = self.call("result",Peer,"--evidence","Refl")["Refl"]
+		self.assertEqual((Check["code"],Check["tier"],Check["verification"]["build"]),("reported","unreviewed","unbuilt"))
+		self.assertFalse((Peer/"state/lean-progress.json").exists())
+		# An author's report completes manuscript handling without inventing
+		# a compiler run or accepting a report from an unrelated revision.
+		Review = ["review","--project",Peer]
+		for Name in ("old.md","audit.md","other.md"):
+			(Peer/Name).write_text("Original text",encoding="utf8")
+		self.call(*Review,Payload=dict(items=[dict(id="a",source="old.md")]))
+		Paths = "research/results/Refl/"
+		Note = dict(id="a",audit="audit.md",registered="Refl",paper=Paths+"proof.md",
+			report=Paths+"verification.md",decision="reported")
+		for Wrong in (dict(Note,report="other.md"),dict(Note,decision="covered")):
+			self.assertIn("error",self.call(*Review,Payload=Wrong,Fail=True))
+		Final = self.call(*Review,Payload=Note)["review"]
+		self.assertEqual((Final["pending"],Final["reported"],Final["author_covered"]),(0,1,0))
+		View = self.call("snapshot","--project",Peer,"--reviews")
+		self.assertNotIn("Refl",[D["id"] for D in View["lean"]["debt"]])
+		self.assertEqual(View["reviews"]["items"][0]["lean"],"reported")
 
 	def test_portable_flow_request_and_flags_agree_without_a_window(self):
 		Root = self.Base/"Flow example"

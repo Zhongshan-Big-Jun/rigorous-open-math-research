@@ -359,7 +359,9 @@ v.restore_batch(Home,v.load(Home,sys.argv[3]))
 				self.fail("storage maintenance entered while writing")
 
 	def test_only_newly_authorized_runs_are_automatic(self):
-		import lean_profiles
+		# Only the optional author plugin can create managed batches.
+		with patch.object(sys,"path",[str(REPO/"plugins/lean-verify/scripts"),*sys.path]):
+			import lean_profiles
 		from types import SimpleNamespace
 		def create(Key):
 			Args = SimpleNamespace(workspace=self.Workspace,managed_output=True,output=None,environment=None)

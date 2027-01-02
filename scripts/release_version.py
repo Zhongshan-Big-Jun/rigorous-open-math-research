@@ -12,8 +12,8 @@ def versions(Root, Write=False):
 	if(Spec["schema"]!="mathdesk/distribution-v1" or not re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}",Version)):
 		raise ValueError("invalid MathDesk version")
 	Pins = Spec["compatibility"]
-	if(Pins["lean-verify"]!=Pins["math-research-workflow"]):
-		raise ValueError("the two legacy compiler adapters require the same cache version")
+	if(set(Pins)!={"math-research-workflow","manage-math-research-program","rigorous-open-math-research"}):
+		raise ValueError("list only the bundled MathDesk components")
 	Stale = []
 	def pin(Name, Pattern, Value, Count=1):
 		Pathname = Root/Name

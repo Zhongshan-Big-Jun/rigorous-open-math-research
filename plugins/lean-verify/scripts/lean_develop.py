@@ -9,6 +9,8 @@ atomic save; only verify_lean_project and lean_evidence decide root closure.
 from __future__ import annotations
 
 import argparse
+import errno
+import tempfile
 import importlib.util
 import json
 import os
@@ -43,6 +45,40 @@ def workflow_module():
 	Module = importlib.util.module_from_spec(Spec)
 	Spec.loader.exec_module(Module)
 	return Module
+
+
+def save_source(File, Body, Expected):
+	"""Compare under the editor lock, then publish complete bytes in one operation."""
+	File.parent.mkdir(parents=True,exist_ok=True)
+	Fd, Temporary = tempfile.mkstemp(prefix="."+File.name+".",dir=File.parent)
+	try:
+		with os.fdopen(Fd,"wb") as Stream:
+			Stream.write(Body)
+			Stream.flush()
+			os.fsync(Stream.fileno())
+		Deadline = time.monotonic()+5
+		while(True):
+			try:
+				if(Expected is None):
+					# Never replace a file created by an editor during this trial.
+					if(os.name=="nt"):
+						os.rename(Temporary,File)
+					else:
+						os.link(Temporary,File)
+				else:
+					if(File.read_bytes()!=Expected):
+						raise ValueError("file changed during save; merge the current contents")
+					os.replace(Temporary,File)
+				break
+			except FileExistsError as Error:
+				raise ValueError("file changed during save; merge the current contents") from Error
+			except OSError as Error:
+				Transient = isinstance(Error,(PermissionError,BlockingIOError)) or Error.errno in (errno.EBUSY,getattr(errno,"ENODATA",61))
+				if(not Transient or time.monotonic()>=Deadline):
+					raise
+				time.sleep(0.025)
+	finally:
+		Path(Temporary).unlink(missing_ok=True)
 
 
 def project_file(Root, Name):
@@ -667,8 +703,10 @@ class DevelopSession:
 		if(hash_bytes(Raw) != Receipt["candidate_sha256"] or Receipt["tool_hashes"] != tool_hashes()):
 			raise ValueError("candidate or development tools changed; run a fresh trial")
 		FilePath = project_file(self.Runtime.Root, Receipt["file"])
-		Workflow = workflow_module()
-		with Workflow.writer_lock(self.Runtime.Root / ".lean-verify" / "development-save.lock"):
+		from lake_build_guard import control_lock
+		Folder = self.Runtime.Root / ".lean-verify"
+		Folder.mkdir(exist_ok=True)
+		with control_lock(Folder,Name="development-save.lock",Wait=False):
 			CurrentRaw = FilePath.read_bytes() if FilePath.is_file() else None
 			if((hash_bytes(CurrentRaw) if CurrentRaw is not None else None) != Receipt["disk_sha256"]):
 				raise ValueError("destination changed since candidate feedback; merge and retry")
@@ -690,7 +728,7 @@ class DevelopSession:
 			if((hash_bytes(FinalRaw) if FinalRaw is not None else None) != Receipt["disk_sha256"]):
 				raise ValueError("destination changed during save; merge and retry")
 			self.require_forest_inventory(Receipt.get("preparation_commands", []), Receipt["import_artifacts"])
-			Workflow.atomic_write(FilePath, Raw, CurrentRaw)
+			save_source(FilePath,Raw,CurrentRaw)
 		Result = {"status": "saved", "file": str(FilePath), "source_sha256": sha256_file(FilePath), "trial": str(Path(ReceiptPath).resolve()), "exact_root_passed": False, "scope": "fresh candidate atomically saved; exact statement and axiom verification still required"}
 		write_json(Path(ReceiptPath).with_name("save.json"), Result)
 		return Result

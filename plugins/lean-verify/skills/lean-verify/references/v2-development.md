@@ -1,5 +1,21 @@
 # Proof development with the pinned project
 
+## Author-side tools
+
+Run scripts from this trusted plugin directory. MathDesk does not launch them. For normal author work, run Lean or Lake in your own trusted project and attach `verification.md` plus any `.lean` sources. No verification plugin is required to submit. Do not execute code supplied by a pull request as part of intake.
+
+For exact declarations use `python scripts/lean_develop.py --project P --output OUT verify --targets TARGETS`. This check, local `trial` and guarded `save` need no MathDesk or workflow install. A trial is a request to prepare imports and issue a save receipt, not a prerequisite for reporting a build. `lean_evidence.py` reads a trusted local manifest. Use the original tool version to reproduce a pinned historical run.
+
+**Existing research jobs.** Only project integration (shared jobs, profile registration, catalog operations and the project-specific assembly format) needs the companion `math-research-workflow`: use the sibling source tree or the explicitly supported 2.47.0 Codex cache, never a project's own scripts. For separate review/sealing use `lean_submission.py --review-tools MANAGE_SCRIPTS` with trusted review tools. To resume the old project operations, replace the MathDesk prefix, not the project data:
+
+~~~text
+python scripts/lean_project.py environment list --workspace W
+python scripts/lean_project.py lean --project P --claim T --targets targets.json --proof proof.md --output OUT
+python scripts/lean_project.py assemble --project P --claim G --ticket VERSION --lean-project lean-src --output OUT
+~~~
+
+Use distinct fresh output directories. The project adapter also supports `develop`, `evidence` and `submission` with a registered `--environment` and `--workspace`. Keep the SDK and inputs under author control. A project plan or a successful build cannot substitute for the explicitly requested review.
+
 `scripts/lean_develop.py` connects source discovery, interface experiments,
 candidate feedback, atomic saving and the existing exact-root verifier. The
 host agent makes mathematical decisions and supplies proof candidates. The

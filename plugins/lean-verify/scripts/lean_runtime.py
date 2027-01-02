@@ -191,11 +191,16 @@ def current_python_code_hash(FilePath):
 LOADED_RUNTIME_CODE_SHA256 = hash_json(python_code_identity(sys._getframe().f_code))
 
 
+# Only the versioned project bridge needs the workflow. A new release of
+# either package does not silently change which peer an existing job trusts.
+WORKFLOW_CACHE_VERSION = "2.47.0"
+
+
 def workflow_scripts(Scripts):
 	"""Resolve the matching companion, never the newest arbitrary cache entry."""
 	Root = Scripts.parents[1]
 	if(Root.name == "lean-verify" and (Scripts.parent / ".codex-plugin/plugin.json").is_file()):
-		return Root.parent / "math-research-workflow" / Scripts.parent.name / "scripts"
+		return Root.parent / "math-research-workflow" / WORKFLOW_CACHE_VERSION / "scripts"
 	return Root / "math-research-workflow" / "scripts"
 
 

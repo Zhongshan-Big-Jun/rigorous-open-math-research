@@ -36,6 +36,8 @@ Scope: Main argument and endpoints. Extension to unbounded intervals has not bee
 Lean build: no source
 ~~~
 
+Authors develop locally with their own tools. Use your editor or the project’s Lean/Lake when appropriate. A separate verifier is optional. Neither the desk nor the PR checker compiles submissions or requires a plugin.
+
 Describe the checks and their limits in your own words. Include references or reproduction steps when relevant. Lean is optional. If you supply Lean, register the `.lean` sources and choose `not compiled`, `compiled`, `passed`, `partial` or `failed`. Keep binaries, caches and run directories local.
 
 Add `--question Q1` to `mathdesk result . --template ID` to link an existing question. Route targets, conditions and examples must match the original statements. Sync a missing question first; never turn it into a premise. Check `flow plan` for references and joint submissions.

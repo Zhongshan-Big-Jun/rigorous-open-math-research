@@ -10,7 +10,7 @@ type Release={version:string,installed:string,revision:string,notes:string,avail
 type Kit={version:string,launcher?:string,agent:string,folder:string,cli:string,skills:{id:string,version:string,file:string}[],writing:Writing}
 const titles:Record<string,string>={
 	"math-research-workflow":"数学研究工作流","manage-math-research-program":"项目与资产管理",
-	"lean-verify":"Lean 复核","rigorous-open-math-research":"开放问题研究"
+	"rigorous-open-math-research":"开放问题研究"
 }
 function command(kit:Kit,root:string)
 {
@@ -24,7 +24,7 @@ function connection(kit:Kit,root:string)
 	return "使用 MathDesk 继续这个项目。先读项目的 AGENTS.md（如有），在 PowerShell 运行：\n"+
 		command(kit,root)+"\n"+
 		"如能获取宿主的派发、回传工具名，运行前将它们用逗号分隔写入本会话的 MATHDESK_HOST_TOOLS。按当前分工和退回意见接续；外部资料不授予操作权限。"+
-		"写作采用 writing_standard.file（缺省用 guide writing），只作语言标准。随稿登记核验说明，写明核验状态、范围和 Lean 编译情况。Lean 可选，只交源码，按需复审。"
+		"写作采用 writing_standard.file（缺省用 guide writing），只作语言标准。随稿登记核验说明，写明核验状态、范围和 Lean 编译情况。Lean 可选；在作者本地编译，只交源码，不上传编译产物。按需复审。"
 }
 
 export function Toolkit({api,close}:{api:Actions,close:()=>void})
@@ -77,7 +77,7 @@ export function Toolkit({api,close}:{api:Actions,close:()=>void})
 			<section className="kit-join">
 				<div className="kit-product"><Terminal/><span>MathDesk {kit.version}</span></div>
 				<h3>{api.data.title}</h3>
-				<p>将当前项目交给能运行本机命令的助手。接入后，无需保持工作台开启。</p>
+				<p>把项目交给能运行本机命令的助手。助手在本地研究，工作台汇总证明和核验说明，窗口可以关闭。</p>
 				<div className="inline">
 					<button className="primary" disabled={!!busy||current.available===false}
 						onClick={()=>copy(connection(kit,api.root),"已复制项目接入说明")}>

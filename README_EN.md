@@ -2,11 +2,11 @@
 
 [中文](README.md) | [Use and migration](docs/v2.0-guide.md) | [Implementation and validation](docs/v2.0-implementation-status.md)
 
-**[Download MathDesk 0.10.0 · Windows x64](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.10.0/MathDesk.exe)** · [Headless CLI](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.10.0/MathDesk-CLI.zip) · [Release notes](https://github.com/xsoc1/rigorous-open-math-research/releases/tag/mathdesk-v0.10.0) · For personal research and study.
+**[Download MathDesk 0.11.0 · Windows x64](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.11.0/MathDesk.exe)** · [Headless CLI](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.11.0/MathDesk-CLI.zip) · [Release notes](https://github.com/xsoc1/rigorous-open-math-research/releases/tag/mathdesk-v0.11.0) · For personal research and study.
 
 Researchers read proofs, choose routes and review contributions. External agents use the same project files and evidence checks without starting the desktop, installing separate skills or connecting an MCP server.
 
-The Windows executable includes the full command line. For a terminal-only machine, extract [MathDesk CLI](cli/README.md) and use Python 3.10+. No project migration is needed.
+The Windows executable and the [headless CLI](cli/README.md) share the same research kernel. Write and build proofs in your own environment. Attach the proof, any sources and a [verification note](plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md). No Lean installation or verifier is required for delivery.
 
 ```sh
 python3 -I -B -X utf8 cli/mathdesk.py brief --project "/path/to/project" --compact
@@ -24,7 +24,7 @@ On Windows use `MathDesk.exe --cli` instead of the Python entry. Omit `--compact
 - **Collaborate.** Finish changes locally and open a draft PR from a topic branch. Triage research proposals and reviews, compare hypotheses and find affected proofs. GitHub evidence checks are opt-in. Hand a claimed issue to your local assistant or invite collaborators to review published proofs on GitHub. Read each claim’s review status and evidence at the PR revision. Maintainers can confirm merges and fast-forward a clean default branch. [Compare versions and request review](desktop/README.md#github).
 - **Connect an agent.** Use 接入助手 → 复制接入说明, or give the agent the command and the task. The same panel lets you select a text-only [writing standard](https://github.com/xsoc1/math-writing). The [public digest](https://github.com/xsoc1/math-frontier-digest) is a discovery source for agents, not a verdict.
 
-**Two results share a survey section?** [Preview them together](desktop/README.md#按整稿交付) with their common premises. Check which papers should carry each notation. Follow flagged file references to the exact line before creating a branch. A ready batch keeps its component articles out of the pending list. Moving an unchanged citation between the central index and an article does not require a new proof version. Resolve competing edits to the same section first. Local reading links stay on this machine. For fast Lean diagnostics, use [develop check](plugins/lean-verify/skills/lean-verify/references/v2-development.md#quick-compiler-feedback).
+**Two results share a survey section?** [Preview them together](desktop/README.md#按整稿交付) with their common premises. Check which papers should carry each notation. Follow flagged file references to the exact line before creating a branch. A ready batch keeps its component articles out of the pending list. Moving an unchanged citation between the central index and an article does not require a new proof version. Resolve competing edits to the same section first. Local reading links stay on this machine.
 
 **What changed?** MathDesk checks the proof, its context and the files being delivered separately. Reordering reading links does not require a new proof. Confirmation checks the selected inputs again and validates the actual staged files.
 
@@ -56,24 +56,24 @@ For a [research handoff](plugins/math-research-workflow/skills/math-research-wor
 | Learn from successful and failed routes | Preserve transformations, constructions, programs, obstructions and reconsideration conditions; compare routes when useful |
 | Keep the human involved | An editable understanding page distinguishing explanations, candidate ideas, intuition and open decisions |
 | Continue after a session or quota interruption | Current progress, atomic snapshots, actual job identities and full logs, with stale-write and duplicate-dispatch protection |
-| Use Lean during research | Compiler feedback, exact declarations and transitive axioms, separating execution, semantics, root closure and evidence identity |
+| Read verification notes | See which claims the author checked, what compiled and which revision was reviewed |
 
 For a useful step buried in a proof, annotate the obstacle, move and locator on the original card. [Search by obstacle](plugins/manage-math-research-program/skills/manage-math-research-program/references/task-context.md) for up to three leads. Check the proof before citing a step separately or selecting it for a brief. [Example](plugins/math-research-workflow/assets/handoff/brief.json): when to revisit a failed cutoff.
 
 Independent review is scoped to the requested version and questions. Earlier type readbacks, review reports and axiom appendices remain available. A reported status, an independent review and a merge are distinct.
 
-**Reclaim local space.** Open the project switcher → 存储管理. Inspect a legacy output folder before archiving completed batches. Restore to the original paths without overwriting edits. Project files and pending work stay in place. The [CLI](plugins/math-research-workflow/skills/math-research-workflow/references/storage.md) can also share version-pinned Lean dependencies without sharing mutable build outputs.
+**Reclaim local space.** Open the project switcher → 存储管理. Inspect a legacy output folder before archiving completed batches. Restore to the original paths without overwriting edits. Project files and pending work stay in place. [Storage and recovery](plugins/math-research-workflow/skills/math-research-workflow/references/storage.md).
 
 ## Choose a component
 
-Use `mathdesk guide` for the short entry. Request one of `workflow`, `methods`, `assets`, `lean` or `writing` as needed. Older skill names still work.
+Use `mathdesk guide` for the short entry. `guide lean` explains how to document local verification. The following plugins are available separately from the repository.
 
 | Plugin / Skill | Use it for |
 | --- | --- |
 | `$math-research-workflow` | Local starts, surveys, research maps, strategy, collaboration and continuity |
 | `$rigorous-open-math-research` | Proofs, counterexamples, constructions and argument review |
 | `$manage-math-research-program` | Literature, annotated tools, research experience and project understanding |
-| `$lean-verify` | Lean feedback, precise target checks and reproducible verification |
+| `$lean-verify` | [Optional author tools](plugins/lean-verify/README.md) for exact declarations and axiom checks; not bundled with the EXE or CLI |
 
 Example:
 
@@ -88,7 +88,7 @@ codex plugin marketplace add xsoc1/rigorous-open-math-research
 codex plugin add mathdesk@math-research
 ```
 
-**Upgrading.** Keep existing checkouts, `MathDesk.exe --cli`, `--plugin-root` and all four legacy plugin IDs. Update the application once. Users of the independent Codex cache can upgrade the marketplace and reinstall individual IDs; use the same release of the workflow and Lean adapters for formal work and include manage for independent review. [Version manifest](mathdesk.json) · [DSH adaptation](https://github.com/xsoc1/math-research-dsh).
+**Upgrading.** Existing projects, evidence, `--plugin-root` and plugin IDs remain usable. From 0.11.0, `develop`, `evidence`, `submission`, `lean`, `environment` and checks of assembled proofs are author-side operations. See the [command migration guide](plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md). [Bundled versions](mathdesk.json) · [DSH adaptation](https://github.com/xsoc1/math-research-dsh).
 
 ## Research outcome repository
 

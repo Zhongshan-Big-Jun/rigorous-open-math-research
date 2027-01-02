@@ -281,7 +281,7 @@ function Register({api,close}:{api:Actions,close:()=>void})
 				{options.filter(o=>!links.some(l=>l.id===o.id&&l.type===relation)).map(o=><option key={o.id} value={o.id}>{data.reading[o.id].title}</option>)}</select></label></div>
 				{links.map((l,i)=><button type="button" className="chip" key={i} onClick={()=>{showPreview(undefined);setLinks(links.filter(x=>x!==l))}}>{context[l.type]} · {data.reading[l.id].title} ×</button>)}</>}
 			{!!conditions.length&&<label>下一步检验<input name="test" required maxLength={1000} placeholder="怎样检验这些条件？请同时选择一个所属问题。"/></label>}
-			{proof&&<small>选择证明和核验说明。证明用到的表格请附上随稿数据，Lean 只附源码。</small>}
+			{proof&&<small>附上证明、核验说明和用到的数据。Lean 由作者在本地编译，只附源码。</small>}
 			<div className="inline"><label>材料类型<select value={role} onChange={e=>setRole(e.target.value)}>{Object.entries({...roles,data:"随稿数据",verification:"核验说明"}).filter(([k])=>["proof","source","verification","lean","note","data"].includes(k)).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
 			<FileChoice api={api} label="绑定当前版本" placeholder="选择原件，可多次添加"
 				items={()=>api.directory!.files.filter(f=>!f.external&&f.size>0&&f.size<=8000000&&f.path!=="state/claims.json"

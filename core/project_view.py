@@ -50,7 +50,7 @@ def research(Root, Data, Full, Cache=None):
 		from collections import Counter
 		Uses = Counter(K for R in Rows for K in R.get("needs",[]))
 		for R in Rows:
-			if(R["kind"] in ("result","method","counterexample","lemma") and R.get("check",{}).get("code") not in ("strict","external")
+			if(R["kind"] in ("result","method","counterexample","lemma") and R.get("check",{}).get("code") not in ("strict","external","reported")
 				and R["id"] not in Lean.get("corrections",{})):
 				Debt.append(dict(id=R["id"],uses=Uses[R["id"]]))
 		Lean["debt"] = sorted(Debt,key=lambda D:-D["uses"])

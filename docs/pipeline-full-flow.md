@@ -85,7 +85,7 @@ flowchart TD
 
 1. 新题用 `init` 建仓后先调研. 旧项目直接 `brief`, 对照原题、接续页和最新草稿.
    已发出但未确认的作业用 `job` 按原 ID 核对. 原入口仍可直接使用.
-2. 先核对 `lean.current`, 优先修复 `lean.inspect_first` 中反复用到的前提. 用 `reuse` 或 `find` 查原件. 每个保留结果运行[一组 Lean 目标](../plugins/math-research-workflow/skills/math-research-workflow/references/harness.md#lean). 失败先修, 数学或工具受阻可显式暂缓并恢复原组, 不把缺口当作已证. 调研和试算不受此限.
+2. 用 `reuse` 或 `find` 查原件和既有前提，决定如何研究。作者在本机开发；若有旧的 `lean.current`，先确认进度再决定是否在原工具中接续。随稿交[核验说明](../plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md)，没有 Lean 也可以提交。
 3. 仅在有实质增量或换人时 `record`. 相同 ID 和内容的重试不多记一份.
    旧版本写入冲突先合并. 证据变更或缺失要重新核对. 交接记录无权批准结论.
 4. 用 `board` 离线查看多个项目。正式提交附核验说明，按需复审。
@@ -146,11 +146,11 @@ flowchart TD
 
 **定义和原文怎样传到下一位审阅人?** 稿件可带两份小附件: `review/definitions.txt` 只放可分享的形式定义, `review/references.md` 放引用或对照所需的原文、版本和位置. 前者参加类型盲读, 两者均参加整稿比对. 保留封装的 `material/` 或把该 `review/` 目录与 `LEAN.json` 一同交付. 绑定新命题时自动核对并关联原件, 在 Desk 的送审预览中可打开. 稿外的本地定义不随之转交.
 
-**日常试编.** 对已准备依赖的可信项目, 用 `mathdesk develop --project P --output LOGS --direct check --file Proof.lean` 读取编译器诊断. 输出放在项目外. 它不重建导入库, 也不授权保存. 需要核对依赖并写回候选时用 `trial` 和 `save`; 需要核验时仍按声明选择目标.
+**作者端。** 在自己的可信工程里，用编辑器、Lean 或 Lake 完成证明。多位作者可以共用版本固定的只读依赖，工作树、源码及编译输出分开。要检查精确声明和公理闭包时可选装 `lean-verify`；其开发、环境和保存命令不属于 MathDesk。
 
-**存储和旧项目.** 使用 `lean --managed-output` 时, 核验批次放在项目外的同级目录, 只在本机工作区登记. 固定依赖可由多个工作树共读, 编译输出仍分离. 缺件、未完成、争议或在用批次留在原处. 已确认的新自管批次可在整稿登记后按本机策略归档. 旧目录先[预览和逐件确认](../plugins/math-research-workflow/skills/math-research-workflow/references/storage.md), 保留原版的运行清单、输入、日志与回执. 恢复先核对原路径与内容, 再用原工具和环境独立复查. 存储索引不能批准数学结论.
+**交付与复审。** `proof.md` 旁附 `verification.md`，记录核验状态、范围和编译情况。有 Lean 时只附 `.lean` 源码。工作台组织原件、关系与版本，允许按明确的计划准备候选稿；不执行来稿或自动授予复核等级。按需另行委托具体版本的复审。
 
-**本批核验与下一步.** 0.9.1 起, `lean --output` 使用 Lean 的导入解析器准备独立源码树, 核验同时绑定原文件和副本. 核对期间从 `brief` 或逐项核对页查看整理源码、逐项核验、复查版本与公理和最后的原件检查. 进度不授予等级. 成功的作者批次在本机排队, 可继续其他研究. `brief`、`delivery` 与工作台按同一份原件、前提及审阅事件给出下一步. 先核对失效的原件和同版退修, 不因作者再次编译而抹掉退修. 有唯一且已核验的修订版时, 引用方先对照实际声明, 未迁移的前提仍按旧版检查. 新旧目录都无需转换.
+**旧项目。** `brief` 和工作台继续读取旧批次、复核范围、历史退修和受影响的前提，原件不重绑。在存储管理中仍能按旧版依据归档和恢复。[旧命令对照](../plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md)说明怎样在原工具中恢复任务。
 
 **一篇多项。** 原有的独立报告、已核验的分项及登记过的源码依赖保留原范围。若需要某条引理，选中它查看前提。只有所附源码不完整或版本不符时才提示核对具体文件。
 
@@ -236,7 +236,7 @@ Lean 编译：无源码
 
 ## Pipeline full flow: from a math problem to a verified result
 
-MathDesk accepts an author verification note (status, scope, Lean build). Lean is optional; only source is shared. Review selected claims on request. The protocol descriptions below document optional or legacy workflows, not submission gates. Route targets, conditions and examples are checked as statement references. Delivery planning flags mismatched references before an isolated branch preview.
+From 0.11.0, authors run Lean locally. The separate lean-verify plugin is optional. MathDesk accepts an author verification note (status, scope, Lean build). Lean is optional; only source is shared. Review selected claims on request. The protocol descriptions below document optional or legacy workflows, not submission gates. Route targets, conditions and examples are checked as statement references. Delivery planning flags mismatched references before an isolated branch preview.
 
 Use [hints by question](../plugins/math-research-workflow/skills/math-research-workflow/references/research-hints.md) only when they
 could change a decision. New projects carry a local copy. Existing projects can

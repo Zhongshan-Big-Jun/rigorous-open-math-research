@@ -7,6 +7,7 @@ import reading_materials as reading
 from reading_materials import local, require_text
 import research_state as state
 import result_record
+import verification_note
 
 NAME = "state/review-batch.json"
 SCHEMA = "mathdesk/review-batch-v1"
@@ -46,6 +47,7 @@ def summary(Data):
 	return dict(return_to=Data.get("return_to",[]),total=len(Items),pending=len(Pending),audited=sum(bool(I.get("audit")) for I in Items),
 		rewritten=sum(bool(I.get("paper")) for I in Items),blocked=len(Blocked),revisit=Blocked[:3],
 		archived=sum(I.get("decision")=="archive" for I in Items),
+		reported=sum(I.get("decision")=="reported" for I in Items),
 		author_covered=sum(I.get("decision")=="covered" for I in Items),
 		current={K:V for K,V in Current.items() if K in SCOPE or K in LINKS or K=="registered"} if Current else None)
 
@@ -108,7 +110,15 @@ def registration(Root, Item, Index):
 	Proof = next((F for F in Row["files"] if F["role"]=="proof" and F["path"]==Paper),None)
 	if(not Proof or not Proof.get("sha256") or state.file_hash(local(Root,Paper))!=Proof["sha256"]):
 		raise ValueError("registered proof does not match this revision")
-	if(Item.get("decision")=="covered"):
+	if(Item.get("decision")=="reported"):
+		# Reporting a revision does not convert the author note into a checked batch.
+		Data = dict(schema="mathdesk/claims-v1",claims=list(Index.values()))
+		Checked = next(R for R in result_record.checked_rows(Root,Data,Key) if R["id"]==Key)
+		if(not verification_note.recorded(Checked)):
+			raise ValueError("bind this revision and its verification note before reporting")
+		if(Checked["check"]["verification"]["path"]!=Item["report"]):
+			raise ValueError("use this revision's registered verification note as the report")
+	elif(Item.get("decision")=="covered"):
 		if(Row.get("formal")):
 			# Use the same transitive source and prerequisite checks as the reader.
 			Data = dict(schema="mathdesk/claims-v1",claims=list(Index.values()))
@@ -125,7 +135,7 @@ def registration(Root, Item, Index):
 			or Check.get("proof_sha256")!=Proof["sha256"] or Check.get("claim")!=Key
 			or (Progress.get("current") or {}).get("claim")==Key or Key in Progress.get("suspended",{})
 			or ("inputs" in Check and not lean_step.fresh(Root,Check))):
-			raise ValueError("check this version with lean --claim "+Key+" --proof "+Paper+" or record blocked")
+			raise ValueError("covered needs checked targets for this version; use reported for a registered verification note")
 
 
 def update(Root, Data, Request):
@@ -176,8 +186,8 @@ def update(Root, Data, Request):
 		Item.pop("registered",None)
 	Item.update(Request)
 	Decision = Item.get("decision")
-	if(not Item.get("audit") or ("decision" in Item and Decision not in ("covered","blocked","archive"))):
-		raise ValueError("record an audit first; choose covered, blocked or archive")
+	if(not Item.get("audit") or ("decision" in Item and Decision not in ("reported","covered","blocked","archive"))):
+		raise ValueError("record an audit first; choose reported, covered, blocked or archive")
 	Names = [Item[K] for K in LINKS if K in Item]
 	if(len(set(Names))!=len(Names) or Sources.intersection(Names)):
 		raise ValueError("keep the original, audit, revision and report separate")
@@ -185,8 +195,8 @@ def update(Root, Data, Request):
 		document(Root,Name)
 	if(bool(Decision)!=bool(Item.get("report")) or (Decision=="archive" and "paper" in Item)):
 		raise ValueError("pair each decision with a report; never discard a retained paper")
-	if(Decision=="covered" and not Item.get("registered")):
-		raise ValueError("covered requires the registered revision and its checked targets")
+	if(Decision in ("reported","covered") and not Item.get("registered")):
+		raise ValueError(Decision+" requires the registered revision")
 	if("registered" in Item):
 		if(not Item.get("paper")):
 			raise ValueError("supply the paper path before its registration")

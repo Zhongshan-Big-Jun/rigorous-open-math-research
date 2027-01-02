@@ -1,5 +1,9 @@
 # Release history
 
+## 2.47.0 · MathDesk 0.11.0 (2027-01-02)
+
+Generate manuscripts and optional source drafts without launching Lean. Read existing review records and local progress as before; use the author tool for old compiler jobs.
+
 ## 2.46.0 · MathDesk 0.10.0 (2027-01-02)
 
 Share proof identity, context and delivery planning across adapters. Confirm against live inputs and inspect an isolated checkout even when reusing a plan.

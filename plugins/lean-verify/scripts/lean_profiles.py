@@ -7,6 +7,7 @@ import shutil
 import subprocess
 
 import research_state as state
+from desk_storage import saved_environments as listing
 from storage_files import (absolute, directory, document, local, ordinary, require, small,
 	store_root, workspace_path, write_record)
 from storage_vault import fingerprint
@@ -28,18 +29,6 @@ def name_of(Name):
 	require(isinstance(Name,str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}",Name),
 		"环境名称限 48 个字母、数字、下划线和连字符")
 	return "environments/"+Name.lower()+".json"
-
-
-def listing(Home):
-	Folder = local(Home,"environments")
-	if(not Folder.is_dir()):
-		return []
-	Items = []
-	for File in sorted(Folder.glob("*.json")):
-		Data = document(local(Folder,File.name))
-		Items.append(dict(name=Data["name"],toolchain=Data["toolchain"],sdk=Data["sdk"],
-			library=Data.get("library"),packages=len(Data["paths"]),platform=Data["platform"]))
-	return Items
 
 
 def command(Args, Cwd):

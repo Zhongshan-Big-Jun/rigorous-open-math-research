@@ -477,9 +477,8 @@ def find(Catalog, Query, Limit=3, Manage=None, Root=None):
 def parser(Program=None):
 	Parser = argparse.ArgumentParser(prog=Program,description=__doc__)
 	Sub = Parser.add_subparsers(dest="action", required=True)
-	import desk_storage, lean_profiles
+	import desk_storage
 	desk_storage.arguments(Sub)
-	lean_profiles.arguments(Sub)
 	Flow = Sub.add_parser("flow",help="preview a delivery, verify a return or reuse a pinned result (flow capabilities)")
 	Flow.add_argument("operation",nargs="?",help="plan, coverage, assets, impact, trace, sources, pack, receive, register, part, borrow, pins, stage, publish or share")
 	Flow.add_argument("--project",type=Path)
@@ -501,9 +500,9 @@ def parser(Program=None):
 	PR.add_argument("--project",type=Path)
 	PR.add_argument("--remote",help="local name of target remote, not necessarily the push remote")
 	PR.add_argument("--base",help="confirmed GitHub default branch, e.g. trunk")
-	for Action in ("init", "brief", "record", "link", "history", "read", "job", "reuse", "find", "board", "mcp", "lean", "review","research","intake","modules","ci","delivery","assemble"):
+	for Action in ("init", "brief", "record", "link", "history", "read", "job", "reuse", "find", "board", "mcp", "review","research","intake","modules","ci","delivery","assemble"):
 		P = Sub.add_parser(Action,description="Start a manuscript batch with items, or update the current id with audit, paper, registered, decision and report. Resume with brief." if Action=="review" else None)
-		if(Action in ("brief","delivery","lean","assemble")):
+		if(Action in ("brief","delivery")):
 			P.add_argument("--host-tools",help="visible delegation and completion tool names, comma-separated; a routing hint only")
 		if(Action != "find"):
 			P.add_argument("--project", type=Path, required=True, action="append" if Action in ("board","intake") else "store")
@@ -558,42 +557,12 @@ def parser(Program=None):
 		elif(Action=="assemble"):
 			P.add_argument("--claim",required=True,help="problem with a fixed assembly target")
 			P.add_argument("--prepare",action="store_true",help="write an immutable local candidate only")
-			P.add_argument("--ticket",help="version returned when preparing this candidate")
-			P.add_argument("--stage",metavar="AUTHOR",help="after a successful root check, register an unreviewed draft")
-			P.add_argument("--lean-project",help="trusted project-relative isolated Lean source directory")
-			P.add_argument("--output",type=Path,help="explicitly run Lean, saving evidence outside this research project")
-			P.add_argument("--revise")
-			P.add_argument("--lean",default="lean")
-			P.add_argument("--lake",default="lake")
-			P.add_argument("--direct",action="store_true")
-			P.add_argument("--timeout",type=float,default=60)
-		elif(Action == "lean"):
-			P.add_argument("--claim", required=True)
-			P.add_argument("--targets", help="project-relative lean-verify target list")
-			Switch = P.add_mutually_exclusive_group()
-			Switch.add_argument("--suspend",choices=("math","tool"),help="save this branch without treating it as proved")
-			Switch.add_argument("--resume",action="store_true",help="restore without executing")
-			P.add_argument("--reason")
-			P.add_argument("--until",help="condition for revisiting the blocker")
-			P.add_argument("--proof", help="project-relative original statement and proof")
-			P.add_argument("--lean-project", help="project-relative Lean root, if nested")
-			P.add_argument("--revise", help="why the original inputs needed correction")
-			P.add_argument("--output", type=Path, help="external evidence directory; omit to plan without execution")
-			P.add_argument("--lean", default="lean")
-			P.add_argument("--lake", default="lake")
-			P.add_argument("--direct", action="store_true")
-			P.add_argument("--timeout", type=float, default=60)
 		elif(Action in ("find", "reuse")):
 			P.add_argument("--query", required=True)
 		elif(Action == "board"):
 			P.add_argument("--out", required=True, type=Path)
 		elif(Action == "mcp"):
 			P.add_argument("--allow-record", action="store_true")
-	for Name in ("lean","assemble"):
-		Target = Sub.choices[Name]
-		Target.add_argument("--managed-output",action="store_true",help="verify in the private workspace; never combine with --output")
-		Target.add_argument("--environment",help="registered prebuilt Lean environment")
-		Target.add_argument("--workspace",type=Path,help="trusted local workspace for this batch")
 	return Parser,Sub
 
 
@@ -614,9 +583,6 @@ def execute(Args):
 	if(Args.action=="storage"):
 		import desk_storage
 		return desk_storage.cli(Args)
-	if(Args.action=="environment"):
-		import lean_profiles
-		return lean_profiles.cli(Args)
 	if(Args.action=="flow"):
 		import delivery_flow
 		return delivery_flow.cli(Args)
@@ -663,9 +629,6 @@ def execute(Args):
 		return result(discovery=intake.discover(Roots,Args.feed,
 			Args.since,Args.query,Args.limit,Args.save),verdict="leads_only",**Status)
 	Root = project(Args.project)
-	if(Args.action in ("lean","assemble")):
-		import lean_profiles
-		lean_profiles.configure(Root,Args)
 	if(Args.action=="assemble"):
 		import proof_assembly
 		return result(assembly=proof_assembly.run(Root,Args))
@@ -708,8 +671,6 @@ def execute(Args):
 		return serve(Root, Args)
 	if(Args.action == "job"):
 		return reconcile(Root, Args.id)
-	if(Args.action == "lean"):
-		return result(lean=lean_step.run(Root,Args))
 	if(Args.action == "reuse"):
 		return find(None, Args.query, Args.limit, Args.manage_scripts, Root)
 	if(Args.action in ("record","link","review","research")):

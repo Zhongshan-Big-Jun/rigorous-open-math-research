@@ -1,5 +1,9 @@
 # Release history
 
+## 2.47.0 · Optional author tools (2027-01-02)
+
+Run development checks, guarded saves and exact verification without installing MathDesk. The optional project adapter owns existing batch, environment and assembly verification commands. [Migration](v2-development.md#author-side-tools).
+
 ## 2.46.0 · MathDesk 0.10.0 (2027-01-02)
 
 Pair with the shared claim model while retaining prior proof signatures, compiler results and review scope.

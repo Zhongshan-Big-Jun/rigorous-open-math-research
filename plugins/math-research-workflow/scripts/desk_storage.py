@@ -32,15 +32,26 @@ def failure_message(Error):
 	return str(Error)[:450] or "原件或版本信息不完整"
 
 
+def saved_environments(Home):
+	Folder = local(Home,"environments")
+	if(not Folder.is_dir()):
+		return []
+	Items = []
+	for File in sorted(Folder.glob("*.json")):
+		Data = document(local(Folder,File.name))
+		Items.append(dict(name=Data["name"],toolchain=Data["toolchain"],sdk=Data["sdk"],
+			library=Data.get("library"),packages=len(Data["paths"]),platform=Data["platform"]))
+	return Items
+
+
 def scan(Workspace, Project, Source=None):
-	import lean_profiles
 	Report = catalog.inspect(Workspace,Project,Source)
 	Home = store_root(Workspace)
 	Records = catalog.history(Home)
 	for Row in Records:
 		Row["copyPath"] = str(vault.stored(Home,Row))
 	Report.update(history=Records,automatic=policy(Home),
-		workspace=str(Workspace),environments=lean_profiles.listing(Home))
+		workspace=str(Workspace),environments=saved_environments(Home))
 	return Report
 
 

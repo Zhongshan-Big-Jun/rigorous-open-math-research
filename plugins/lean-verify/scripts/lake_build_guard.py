@@ -19,9 +19,9 @@ DEFAULT_LOCK_MINUTES = 30
 
 
 @contextmanager
-def control_lock(StateDir):
-	"""Serialize stale-lock replacement and release without stale lock-file races."""
-	with (StateDir / "build_guard.control").open("a+b") as Stream:
+def control_lock(StateDir, *, Name="build_guard.control", Wait=True):
+	"""Serialize updates to a local build or save guard."""
+	with (StateDir / Name).open("a+b") as Stream:
 		if(os.name == "nt"):
 			import msvcrt
 			Stream.seek(0)
@@ -29,10 +29,10 @@ def control_lock(StateDir):
 				Stream.write(b"0")
 				Stream.flush()
 			Stream.seek(0)
-			msvcrt.locking(Stream.fileno(), msvcrt.LK_LOCK, 1)
+			msvcrt.locking(Stream.fileno(), msvcrt.LK_LOCK if Wait else msvcrt.LK_NBLCK, 1)
 		else:
 			import fcntl
-			fcntl.flock(Stream.fileno(), fcntl.LOCK_EX)
+			fcntl.flock(Stream.fileno(), fcntl.LOCK_EX if Wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
 		try:
 			yield
 		finally:

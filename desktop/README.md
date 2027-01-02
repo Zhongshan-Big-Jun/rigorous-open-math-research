@@ -1,6 +1,6 @@
-# MathDesk 0.10.0 · Windows 数学研究台
+# MathDesk 0.11.0 · Windows 数学研究台
 
-**[下载 MathDesk 0.10.0 · Windows x64](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.10.0/MathDesk.exe)** · [0.10.0 版本说明](https://github.com/xsoc1/rigorous-open-math-research/releases/tag/mathdesk-v0.10.0) · 仅供个人研究学习使用.
+**[下载 MathDesk 0.11.0 · Windows x64](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.11.0/MathDesk.exe)** · [0.11.0 版本说明](https://github.com/xsoc1/rigorous-open-math-research/releases/tag/mathdesk-v0.11.0) · 仅供个人研究学习使用.
 
 直接运行这一个文件, 即可离线阅读内置示例或打开已有项目. 从 0.8.5 或更早版本升级时, 先右键托盘图标选 **退出 MathDesk**, 再用下载的 EXE 替换原文件. 从 0.8.6 起, 可在软件内更新到后续正式版.
 
@@ -37,7 +37,7 @@
 
 ## 单文件版的命令行
 
-不打开窗口时, 直接给 EXE 指定命令. 图形界面只在双击或提供一个现有目录的绝对路径时打开. 原来的 `--cli` 和 `--plugin-root` 都保留. 若机器不需要图形程序, 可用 [MathDesk-CLI.zip](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.10.0/MathDesk-CLI.zip) 里的 `python -I -B -X utf8 cli/mathdesk.py` 替换下面的 `.\MathDesk.exe`. 两种入口共用项目读取、交付和核验逻辑.
+不打开窗口时, 直接给 EXE 指定命令. 图形界面只在双击或提供一个现有目录的绝对路径时打开. 原来的 `--cli` 和 `--plugin-root` 都保留. 若机器不需要图形程序, 可用 [MathDesk-CLI.zip](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.11.0/MathDesk-CLI.zip) 里的 `python -I -B -X utf8 cli/mathdesk.py` 替换下面的 `.\MathDesk.exe`. 两种入口共用项目读取、交付和核验逻辑.
 
 在放置 `MathDesk.exe` 的目录打开 PowerShell. 将示例中的项目路径换成实际目录. 管道让 PowerShell 等待命令完成并显示结果:
 
@@ -55,9 +55,9 @@
 
 `--plugin-root` 返回随包市场根目录, 含 `plugins`、`.agents/plugins/marketplace.json`、`runtime/python.exe` 及 `mathdesk.cmd`. 使用命令脚本可直接获取退出码. 数学日报 [math-frontier-digest](https://github.com/xsoc1/math-frontier-digest) 仅供外部助手查找线索, 不在工作台展示报道或收件箱. `brief` 检索近三日, `intake` 可查全部, 默认只读本机副本. 加 `--refresh` 才按需更新公开资料 (无有效缓存或超过一天), 只请求固定的 stories.js, 不发送项目和查询词. 仅解析数据, 失败保留本机副本并返回提示. 指定 `--feed` 或 `MATH_RESEARCH_FEED` 时以该本地资料源为准. 仅 `--save` 写入候选; 核实原文并登记后, 文献和适用条件才进入研究综述与复核附录.
 
-首次启动将版本文件释放到 `%LOCALAPPDATA%\MathDesk\bin`, 更新后的公开资料在同级 `public` 目录. 本地项目和独立工作区不会随 EXE 复制. 使用 Windows 10/11 x64 的 WebView2 和 .NET Framework 4.8. 自带隔离 Python、PyYAML 和备用 MinGit; 优先用现有 Git. GitHub 操作另需用户授权的 gh, 编译证明另需相应版本 Lean/Lake. 运行程序不需要安装 Node 或 Rust.
+首次启动将版本文件释放到 `%LOCALAPPDATA%\MathDesk\bin`, 更新后的公开资料在同级 `public` 目录. 本地项目和独立工作区不会随 EXE 复制. 使用 Windows 10/11 x64 的 WebView2 和 .NET Framework 4.8. 自带隔离 Python、PyYAML 和备用 MinGit; 优先用现有 Git. GitHub 操作另需用户授权的 gh, 证明的编译由作者在自己的 Lean/Lake 工程中完成. 运行程序不需要安装 Node 或 Rust.
 
-[项目许可及适用范围](https://github.com/xsoc1/rigorous-open-math-research/tree/mathdesk-v0.10.0#许可与来源)见仓库首页. 程序包同时附带 LICENSE 和 LICENSE-LEGACY-MIT. 第三方组件保留原许可, 见随包 third-party.txt、runtime/LICENSE.txt 及 git/LICENSE.txt. [MinGit 上游和源码](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2)与[构建脚本](https://github.com/git-for-windows/build-extra). 研究地图移植自 [math-notes 的绘图实现](https://github.com/xsoc1/math-notes/blob/46e9960/.github/pages/graph.js), 只使用当前项目的命题与实际登记的关系.
+[项目许可及适用范围](https://github.com/xsoc1/rigorous-open-math-research/tree/mathdesk-v0.11.0#许可与来源)见仓库首页. 程序包同时附带 LICENSE 和 LICENSE-LEGACY-MIT. 第三方组件保留原许可, 见随包 third-party.txt、runtime/LICENSE.txt 及 git/LICENSE.txt. [MinGit 上游和源码](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2)与[构建脚本](https://github.com/git-for-windows/build-extra). 研究地图移植自 [math-notes 的绘图实现](https://github.com/xsoc1/math-notes/blob/46e9960/.github/pages/graph.js), 只使用当前项目的命题与实际登记的关系.
 
 ## 按整稿交付
 
@@ -159,7 +159,7 @@ Lean 编译：无源码
 - 源码缺失、报告与当前修改不符、尚无外部复审，是三种不同情况。旧版本仍可追溯。系统只在报告能定位到当前原文时提供跳转。
 - “研究贡献”按 PR 的提交读取核验说明。提交新版本后应在该版本上复审。GitHub 的必需审阅、退修意见和分支保护仍按仓库设置执行。
 
-**核对附件.** 在“准备送审”展开原件列表, 点“盲读定义”或“对照原文”即可查看将随包送出的内容. 只有稿件附带了这些原件才会出现入口. [怎样随稿交付](../plugins/lean-verify/skills/lean-verify/references/v2-submission.md#carry-definitions-into-pr-review).
+**核对附件.** 在“准备送审”展开原件列表, 点“盲读定义”或“对照原文”即可查看将随包送出的内容. 只有稿件附带了这些原件才会出现入口. [怎样随稿交付](../plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md).
 
 **离线送审.** 选择命题和用途, 展开原件名单, 导出 ZIP 或复制任务给任意 Agent 的新会话. 在“核对报告”选 JSON, 历史记录按项目保存在本机工作区. 身份未核实只保留建议, 不改复核等级. 关联 PR 需要在相应提交上操作. 只有主动读取或提交时才连接 GitHub, 提交需已登录的 GitHub CLI 和逐次确认. [接口与限制](../plugins/math-research-workflow/skills/math-research-workflow/references/agent-review.md).
 
@@ -174,19 +174,17 @@ Lean 编译：无源码
 原件变化时阅读页标明受影响小节.
 旧项目无需迁移即可照常阅读, 没有正文时只提供调研入口, 不根据文件名推断综述.
 
-“研究地图”在有标记时显示主线、前沿和全部. “交付核对 → 逐项核对”按直接引用次数列出待整项核验的结果,
-区分受阻分支、受争议引文影响的结果与独立验收. 研究中可用 lean --suspend / --resume
-保留原目标, 单文件版可从 `MathDesk.exe --cli lean --help` 查看核验参数, 实际编译使用项目的 Lean/Lake 工具链. intake 从指定本地资料中找线索, 不常驻抓取.
+“研究地图”在有标记时显示主线、前沿和全部。“交付核对”列出待核对的依据。已有完整核验说明的作者稿不因缺少 Lean 而被列为待办。
 
-### 快速试编 Lean
+### 交付作者核验说明
 
-在依赖已经构建、工具链可信的项目中，检查磁盘上的源文件：
+证明在作者自己的编辑器中完成。若使用 Lean，在可信的本地工程里按该工程约定编译。工作台只核对原件和登记，不启动 Lean 或管理工具链。
 
-~~~powershell
-.\MathDesk.exe develop --project D:\Research\Paper --output D:\Research\Diagnostics --direct check --file Proof.lean
-~~~
+1. 在“登记成果”选择证明，附上 `verification.md` 或填写核验状态、核验范围和 Lean 编译情况。没有 Lean 就选“无源码”。编译失败也可以提交，如实写明影响的结论。
+2. 有 Lean 时只附 `.lean` 源码，把版本、检查过的声明和未覆盖的部分留在说明中。工作台仍可导出同版来源、按既有条件准备组装稿；组装不代表证明通过。
+3. 要复审时，选择具体版本交给独立审阅者。精确目标核对由作者或审阅者另行选用 `lean-verify`。历史回执、旧批次和本机环境记录继续可读。
 
-另有草稿时，追加 `--candidate D:\Research\Draft.lean` 即可在目标路径的上下文试编。输出目录放在项目外。用已有共享环境时以 `--workspace 工作区 --environment 环境名` 代替 `--direct`。这个命令只报告本次编译及诊断，不重建导入库、不改项目源码。要让工具核对依赖后写回候选，仍用 `trial` 与 `save`。
+`MathDesk.exe guide lean` 可查看[说明示例和旧命令对照](../plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md)。
 
 ## 存储管理
 
@@ -196,7 +194,7 @@ Lean 编译：无源码
 2. 确认后按批压缩并回读比对, 确认原件和引用仍一致后再释放原目录. 全文检索缓存先隔离, 只有单独清空后才腾出空间.
 3. “归档与恢复”按原路径还原, 不覆盖新内容. 如果中断, 先选“处理中断”. 恢复后再次核验仍需要原来的编译器、依赖和验证工具. 保留 `storage/archives` 和 `storage/records` 一起备份.
 
-自动归档默认关闭. 在“共享与策略”开启后, 只处理有完整恢复依据的新自管批次；作者说明不能代替机器记录授权清理. [命令行用法、旧版本和共享环境](../plugins/math-research-workflow/skills/math-research-workflow/references/storage.md).
+自动归档默认关闭. 在“归档策略”开启后, 只处理有完整恢复依据的新自管批次；作者说明不能代替机器记录授权清理. [命令行用法与旧版本恢复](../plugins/math-research-workflow/skills/math-research-workflow/references/storage.md).
 
 ## 工作区与恢复
 
@@ -228,7 +226,7 @@ Lean 编译：无源码
 
 ## 项目约定
 
-`state/claims.json` 为可选的 `mathdesk/claims-v1` 清单, 见 `example/state/claims.json`. 条目使用 `id`、`title`、`text`、`kind`、`needs`、`files`, 可加 `gap` 与 `next`. 请在 `text` 写出完整数学陈述, 包括对象、量词、假设和结论, 不以题名或进展摘要代替. 同稿有多个结论时在证明文件的 `locator` 填明章节 (如 `§2`) 或起始行 (如 `L236`). 预览只取登记陈述, 点击题名读证明. 用 `links` 区分所属问题、修订、反例与相关项, 不写入 `needs`. [完整交付规范](../plugins/math-research-workflow/skills/math-research-workflow/references/result-record.md)说明原件、复核与范围绑定. 标题可改; 陈述、证明或所用前提改变时重新核对, 修订写新编号, 以 `corrects` 关联旧版. 撤回用 `kind: withdrawn`.
+`state/claims.json` 为可选的 `mathdesk/claims-v1` 清单, 见 `example/state/claims.json`. 条目使用 `id`、`title`、`text`、`kind`、`needs`、`files`, 可加 `gap` 与 `next`. 请在 `text` 写出完整数学陈述, 包括对象、量词、假设和结论, 不以题名或进展摘要代替. 同稿有多个结论时在证明文件的 `locator` 填明章节 (如 ``2`) 或起始行 (如 `L236`). 预览只取登记陈述, 点击题名读证明. 用 `links` 区分所属问题、修订、反例与相关项, 不写入 `needs`. [完整交付规范](../plugins/math-research-workflow/skills/math-research-workflow/references/result-record.md)说明原件、复核与范围绑定. 标题可改; 陈述、证明或所用前提改变时重新核对, 修订写新编号, 以 `corrects` 关联旧版. 撤回用 `kind: withdrawn`.
 
 旧项目按 `problems/README.md` 中的编号表、开题地图的简单 Mermaid 子集或已有交接识别入口. 只把显式关系画成边; 旧 Markdown 表中的链接是导航线索. 有 `state/claims.json` 时, 研究地图优先使用清单, 补入问题表中未登记的编号. 新成果要在清单中登记, 只改旧图不会新增条目.
 
@@ -322,11 +320,11 @@ Desk 与 [工作流插件](../plugins/math-research-workflow/skills/math-researc
 {"schema":"mathdesk/review-batch-v1","title":"收敛性手稿","active":"b","items":[
   {"id":"a","section":"一致收敛","claim":"L1","original":"notes/old.md",
    "audit":"reviews/a.md","paper":"results/new.md","registered":"L1-v2",
-   "decision":"covered","report":"reviews/scope.md"},
+   "decision":"reported","report":"results/verification.md"},
   {"id":"b","title":"端点处的收敛条件","source":"notes/endpoints.md"}
 ]}
 ```
 
-`audit` 是文字核对, `paper` 是另存的新稿, `registered` 是直接绑定这份新稿为证明的新版命题. 有新稿时不沿用旧版的 Lean 状态. 有处理结论时附 `report` 说明覆盖范围、缺口或归档依据. `decision` 可为 `covered` (作者已核对)、`blocked` (待补正) 或 `archive` (不保留独立结果). 用新文件替换完整批次清单, 便于读取一致版本.
+`audit` 是文字核对, `paper` 是另存的新稿, `registered` 是直接绑定这份新稿为证明的新版命题. 有新稿时不沿用旧版的 Lean 状态. 有处理结论时附 `report` 说明覆盖范围、缺口或归档依据. `decision` 可为 `reported`（`report` 使用新稿绑定的核验说明，无需 Lean）、`covered`（原有同版目标核验或封包）、`blocked` (待补正) 或 `archive` (不保留独立结果). 用新文件替换完整批次清单, 便于读取一致版本.
 
 已有 `state/lean-queue.json` 的分批审稿记录可沿用 review 加篇数的字段和 `state/history/*/reading-map.tsv` 的 manuscript 清单, 无需迁移. 必须能唯一匹配范围和原稿路径. 显式批次优先. 通用 `state/lean-progress.json` 只提供当前项与局部目标数. 本页从磁盘刷新, 不启动验证、不写研究文件、不控制外部进程.

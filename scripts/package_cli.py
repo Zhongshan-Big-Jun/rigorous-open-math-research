@@ -2,6 +2,7 @@
 """Build the headless MathDesk payload. The Windows application embeds this exact tree."""
 from pathlib import Path
 import argparse
+import json
 import subprocess
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
@@ -14,12 +15,14 @@ from release_version import versions
 def package(Output, Digest=None):
 	Version = versions(ROOT)
 	# Never follow the build directory, an installed profile or a research workspace.
-	Tracked = subprocess.check_output(["git","ls-files","-z","--","mathdesk.json",".agents/plugins/marketplace.json",
-		"agent","core","cli","plugins","mathdesk","mathdesk.cmd","LICENSE","LICENSE-LEGACY-MIT"],cwd=ROOT)
+	Market = ".agents/plugins/marketplace.json"
+	Components = json.loads((ROOT/"mathdesk.json").read_bytes())["compatibility"]
+	Tracked = subprocess.check_output(["git","ls-files","-z","--","mathdesk.json",Market,
+		"agent","core","cli",*("plugins/"+K for K in Components),"mathdesk","mathdesk.cmd","LICENSE","LICENSE-LEGACY-MIT"],cwd=ROOT)
 	Files = {Name:ROOT/Name for Name in Tracked.decode("utf8").split("\0") if Name}
 	for Required in ("mathdesk.json","cli/mathdesk.py","mathdesk","mathdesk.cmd","cli/README.md",
 		"core/project_view.py","core/desk_runtime.py","agent/mathdesk/skills/mathdesk/SKILL.md",
-		"plugins/math-research-workflow/scripts/math_harness.py","plugins/lean-verify/scripts/lean_submission.py",
+		"plugins/math-research-workflow/scripts/math_harness.py","plugins/math-research-workflow/scripts/assembly_text.py",
 		"plugins/math-research-workflow/scripts/research_kernel.py",
 		"plugins/math-research-workflow/scripts/delivery_flow.py","plugins/math-research-workflow/scripts/flow_catalogue.py",
 		"plugins/manage-math-research-program/runtime/blueprintctl.py"):
@@ -39,7 +42,17 @@ def package(Output, Digest=None):
 			Member = ZipInfo(Name)
 			Member.create_system = 3
 			Member.external_attr = (0o100755 if Name=="mathdesk" else 0o100644)<<16
-			Archive.writestr(Member,Source.read_bytes(),compress_type=ZIP_DEFLATED)
+			Body = Source.read_bytes()
+			if(Name==Market):
+				# The repository also lists optional tools. A portable catalog must
+				# advertise only the components actually present in this archive.
+				Catalog = json.loads(Body)
+				Catalog["plugins"] = [P for P in Catalog["plugins"] if P["name"] in Components or P["name"]=="mathdesk"]
+				for Plugin in Catalog["plugins"]:
+					if(Plugin["source"]["path"].removeprefix("./")+"/.codex-plugin/plugin.json" not in Files):
+						raise ValueError("unavailable packaged plugin: "+Plugin["name"])
+				Body = (json.dumps(Catalog,ensure_ascii=False,indent=2)+"\n").encode("utf8")
+			Archive.writestr(Member,Body,compress_type=ZIP_DEFLATED)
 	print("MathDesk",Version,"CLI:",Output)
 
 

@@ -19,7 +19,7 @@ before dispatch and re-add the plugin if a hard FAIL is reported.
 Usage:
   python doctor.py [--plugin math-research-workflow]
                    [--marketplace math-research]
-                   [--skills manage-math-research-program,rigorous-open-math-research,lean-verify]
+                   [--skills manage-math-research-program,rigorous-open-math-research]
                    [--list-file PLUGIN_LIST_TXT] [--json]
 
 --list-file reads a saved `codex plugin list` transcript instead of invoking
@@ -45,7 +45,6 @@ DEFAULT_MARKETPLACE = "math-research"
 DEFAULT_SKILLS = (
     "manage-math-research-program",
     "rigorous-open-math-research",
-    "lean-verify",
 )
 
 

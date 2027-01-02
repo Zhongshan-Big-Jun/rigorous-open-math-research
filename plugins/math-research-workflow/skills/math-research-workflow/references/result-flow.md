@@ -1,6 +1,6 @@
 # 从一份证明交付独立成果
 
-在 [命题记录](result-record.md#verification-note) 旁写 `verification.md`，登记核验状态、范围和 Lean 编译情况。没有源码也可提交。用 `mathdesk result P --bind ID` 绑定新版本，再选择提交或分享。只交实际列出的 `.lean` 源码。以下命令也可用 `MathDesk.exe --cli` 或可信安装的 `python -I -B -X utf8 cli/mathdesk.py`。
+在 [命题记录](result-record.md#verification-note) 旁写 `verification.md`，登记核验状态、范围和 Lean 编译情况。没有源码也可提交。若使用 Lean，作者在自己的可信工程中编译，只附源码，[说明示例与旧命令对照](author-checks.md)。用 `mathdesk result P --bind ID` 绑定新版本，再选择提交或分享。只交实际列出的 `.lean` 源码。以下命令也可用 `MathDesk.exe --cli` 或可信安装的 `python -I -B -X utf8 cli/mathdesk.py`。
 
 成果包的 `commit` 是打包时工作树的基线，可能不含未提交的稿件。以包中实际原件和登记版本为准；`pack` 的 `versions` 与接收预览的 `source.versions` 可逐项对照。
 

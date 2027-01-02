@@ -2,11 +2,11 @@
 
 [English](README_EN.md) | [使用与迁移](docs/v2.0-guide.md) | [实施与验证](docs/v2.0-implementation-status.md)
 
-**[下载 MathDesk 0.10.0 · Windows x64 单文件版](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.10.0/MathDesk.exe)** · [纯命令行版](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.10.0/MathDesk-CLI.zip) · [版本说明](https://github.com/xsoc1/rigorous-open-math-research/releases/tag/mathdesk-v0.10.0) · 仅供个人研究学习使用.
+**[下载 MathDesk 0.11.0 · Windows x64 单文件版](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.11.0/MathDesk.exe)** · [纯命令行版](https://github.com/xsoc1/rigorous-open-math-research/releases/download/mathdesk-v0.11.0/MathDesk-CLI.zip) · [版本说明](https://github.com/xsoc1/rigorous-open-math-research/releases/tag/mathdesk-v0.11.0) · 仅供个人研究学习使用.
 
-研究者在工作台上读证明、判断路线和协作. 助手通过同一套内核建仓、调研、记录进展和核验. 关闭窗口或完全退出后, 助手仍能工作; Git 仓库保留可独立读取的原件.
+研究者在工作台上读证明、判断路线和协作。助手可关闭窗口，用同一套项目文件完成调研、登记和交接。
 
-**只需一个入口**. Windows 单文件版包含全部命令. 无图形环境可选 [MathDesk CLI](cli/README.md) (Python 3.10+), 不依赖 Codex、MCP、常驻进程或另装技能. Lean 核验使用项目指定的 Lean/Lake 环境.
+Windows 单文件版和[纯命令行版](cli/README.md)共用研究内核。提交时只需证明、必要的原件和[核验说明](plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md)。作者自行选择编辑器和本地工具链，无须安装 Lean、插件或 MCP 才能交付。
 
 ```powershell
 .\MathDesk.exe brief --project "D:\Research\Cycle" --compact | Out-Host
@@ -24,7 +24,7 @@
 - **协作**: [在本地完成, 通过草稿 PR 提议合入](plugins/math-research-workflow/skills/math-research-workflow/references/topic-pr.md). 在“协作动态”处理提案、退修和待审成果. 从变动的假设追到受影响的证明, 按需开启 GitHub 交付检查. 认领后把任务留给本机助手. 可通过 GitHub 邀请合作者审阅, 在 PR 上逐项核对外部复核等级和依据. 维护者可手动合并并快进本地主线. [比较与审阅](desktop/README.md#github)
 - **交给助手**: 点“接入助手 → 复制接入说明”, 或直接给出命令和任务. 在同一处更新 [math-writing](https://github.com/xsoc1/math-writing) 或导入个人标准. [数学日报](https://github.com/xsoc1/math-frontier-digest)只供助手找线索, 工作台展示经核对的文献.
 
-**两篇推论共用一节综述时**，在[交付批次](desktop/README.md#按整稿交付)选择合稿，核对每个记号随哪些文章提交。引用的主线文件有变动时，可先定位到引用者和行号。批次列出共同前提，已包含的单篇不再重复列为待办。原件不变时，文献或记号改存位置不需要另发修订版。同一节双方都改过，先看差异再合稿。本机笔记关联仍可查阅，不会随成果包发出。只想试编一份 Lean 源码时，用 [develop check](plugins/lean-verify/skills/lean-verify/references/v2-development.md#quick-compiler-feedback)。
+**两篇推论共用一节综述时**，在[交付批次](desktop/README.md#按整稿交付)选择合稿，核对每个记号随哪些文章提交。引用的主线文件有变动时，可先定位到引用者和行号。批次列出共同前提，已包含的单篇不再重复列为待办。原件不变时，文献或记号改存位置不需要另发修订版。同一节双方都改过，先看差异再合稿。本机笔记关联仍可查阅，不会随成果包发出。
 
 **什么算同一版？** 证明、所针对的陈述、实际发出的文件分别核对。重新排列相关阅读不必重发数学成果。合稿时只选需要的章节；确认前，工作台会再核对本次交付的输入和实际文件。
 
@@ -56,24 +56,24 @@
 | 成功和失败都能帮助后续研究 | 保存变换, 构造, 程序, 关键障碍和重试条件, 按需比较路线 |
 | 人能参与整理与判断 | 可编辑的项目理解页, 区分已有解释, 候选想法, 直觉与待讨论问题 |
 | 会话或额度中断后继续 | 读取当前进展, 保存原子快照, 找回实际任务与日志, 防止重复执行及旧状态覆盖 |
-| 在研究中使用 Lean | 编译反馈, 精确声明及传递公理检查, 分开报告执行, 语义, 根目标与证据身份 |
+| 读取核验说明 | 查看作者核对了哪些结论、源码是否编译、复审意见适用于哪一版 |
 
 一段证明里的技巧, 先在原卡批注障碍、操作和位置. 后续研究可[按障碍找回](plugins/manage-math-research-program/skills/manage-math-research-program/references/task-context.md)至多三条线索, 核对原文后再单独建卡或选入交付简报. [示例](plugins/math-research-workflow/assets/handoff/brief.json)说明一种失败的截断方法何时值得再试.
 
 独立审阅针对指定的版本和问题。较早版本的类型盲读、正式复核和公理附录仍可在“复核附录”阅读。作者登记、独立复核与仓库合并分开显示。
 
-**整理旧项目.** 点击项目名 → 存储管理 → 分析旧目录. 先预览可归档的批次和必须保留的材料. 恢复按原路径逐件核对, 不覆盖新文件. 新项目可[复用固定的 Lean 依赖](plugins/math-research-workflow/skills/math-research-workflow/references/storage.md), 不共用编译输出.
+**整理旧项目.** 点击项目名 → 存储管理 → 分析旧目录. 先预览可归档的批次和必须保留的材料. 恢复按原路径逐件核对, 不覆盖新文件. [旧项目恢复指南](plugins/math-research-workflow/skills/math-research-workflow/references/storage.md)。
 
 ## 选择组件
 
-一般使用不必选择组件. 输入 `mathdesk guide` 读取简短入口, 需要具体方法时再指定 `workflow`、`methods`、`assets`、`lean` 或 `writing`. 兼容入口仍可按原名调用.
+一般使用不必选择组件。`mathdesk guide` 是简短入口；`guide lean` 只说明如何记录和复现作者核验。下面列出的是仓库内可单独安装的插件。
 
 | 插件 / Skill | 适合的工作 |
 | --- | --- |
 | `$math-research-workflow` | 独立建仓、调研、研究地图、选路分工与跨会话续接 |
 | `$rigorous-open-math-research` | 证明, 反例, 构造和数学论证审查 |
 | `$manage-math-research-program` | 文献, 可批注工具库, 研究经验和项目理解 |
-| `$lean-verify` | Lean 反馈, 形式化目标核对和可复现验证 |
+| `$lean-verify` | [作者端选装](plugins/lean-verify/README.md)。精确声明、传递公理与复核；不随 EXE 或 CLI 分发 |
 
 例如:
 
@@ -90,7 +90,7 @@ codex plugin marketplace add xsoc1/rigorous-open-math-research
 codex plugin add mathdesk@math-research
 ```
 
-**从旧版升级**. 旧的 `MathDesk.exe --cli`、`--plugin-root`、四个组件 ID 及现有项目格式继续可用. 正式发行只需更新 MathDesk. 仍使用独立 Codex 缓存时, 用 `codex plugin marketplace upgrade math-research` 后按原 ID 重新安装所需组件, 新会话生效. 独立的工作流和 Lean 兼容入口应来自同一版, 正式封装还要配套 manage. 兼容版本见 [发行清单](mathdesk.json). [DSH 适配](https://github.com/xsoc1/math-research-dsh)独立维护.
+**从旧版升级**。项目文件、原登记、历史复核和 `--plugin-root` 沿用原格式。0.11.0 起，`develop`、`evidence`、`submission`、`lean`、`environment` 和组装后的验证移至作者端。[旧命令对照](plugins/math-research-workflow/skills/math-research-workflow/references/author-checks.md)。独立使用 Codex 缓存时，可用 `codex plugin marketplace upgrade math-research` 后按原 ID 重新安装所需插件，新会话生效。[随包版本](mathdesk.json) · [DSH 适配](https://github.com/xsoc1/math-research-dsh)独立维护。
 
 ## 成果仓库
 

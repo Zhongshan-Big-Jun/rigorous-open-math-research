@@ -1,7 +1,7 @@
 {
   "name": "mathdesk",
-  "version": "0.10.0",
-  "description": "Use MathDesk from any agent. One small entry point for the installed CLI, project records, Lean and independent review.",
+  "version": "0.11.0",
+  "description": "Use MathDesk from any agent. One small entry point for the installed CLI, project records, verification reports and independent review.",
   "author": {
     "name": "xsoc1"
   },
@@ -15,7 +15,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "MathDesk",
-    "shortDescription": "Research and verify with the MathDesk CLI",
+    "shortDescription": "Deliver research with the MathDesk CLI",
     "longDescription": "Read the current project and decide what to check next. Use a trusted MathDesk executable or its command-line distribution; no desktop session required.",
     "developerName": "xsoc1",
     "category": "Developer Tools",

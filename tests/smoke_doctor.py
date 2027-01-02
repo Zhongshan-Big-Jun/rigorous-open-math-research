@@ -47,7 +47,8 @@ def extract_json(stdout: str) -> dict:
 
 
 def main() -> int:
-    ok = run(FULL_LIST)
+    # A research desk need not install the optional proof development plugin.
+    ok = run("\n".join(line for line in FULL_LIST.splitlines() if not line.startswith("lean-verify@")))
     if ok.returncode != 0:
         print(ok.stdout)
         print(ok.stderr)

@@ -112,7 +112,7 @@ function List({api,batch}:{api:Actions,batch:Batch})
 			</select>
 			<span aria-live="polite">{list.length} {unit}</span>
 		</div>
-		<div className="batch-row batch-labels"><span>题名</span><span>{batch.implicit?"文字复审":"审稿状态"}</span><span>Lean 核验</span><span>材料</span></div>
+		<div className="batch-row batch-labels"><span>题名</span><span>{batch.implicit?"文字复审":"审稿状态"}</span><span>核验记录</span><span>材料</span></div>
 		{list.map(r=>{
 			const tab=first_path(r)
 			return <div className={"batch-row"+(r.active?" current":"")} key={r.id}>

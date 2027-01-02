@@ -30,32 +30,19 @@ mathdesk storage restore --project D:/study/project --id COPY --confirm TOKEN
 
 COPY 取自 `history` 的恢复编号, 不是原来的 RUN. 先核对目标位置和剩余空间. 还原只写回原路径, 逐项核对解压后的内容, 不覆盖同名文件. 原路径被占用时先检查现有工作, 不要强行覆盖. 工具中断后在“归档与恢复”选择“处理中断” (`recover`), 按已完成的步骤保留原件或还原现场. 未确认的剩余批次不继续删除.
 
-归档不重新评定数学结论. 读取已交付的证明和独审附录通常无需解压. 如需核对完整运行, 应恢复原位置, 使用原验证器、工具链、输入与搜索路径. 只对**自己信任的本地记录**运行以下命令, 路径取 `development-result.json` 中每个目标的 `manifest`:
+归档不重新评定数学结论. 读取已交付的证明和独审附录通常无需解压. 如需核对完整运行, 应恢复原位置, 使用原验证器、工具链、输入与搜索路径. 只对**自己信任的本地记录**运行以下命令, 在原版独立验证插件中运行，路径取 `development-result.json` 中每个目标的 `manifest`:
 
 ```text
-mathdesk evidence --manifest MANIFEST
-mathdesk evidence --manifest MANIFEST --replay --output NEW_DIRECTORY
+python scripts/lean_evidence.py --manifest MANIFEST
+python scripts/lean_evidence.py --manifest MANIFEST --replay --output NEW_DIRECTORY
 ```
 
 第一条复查已有记录, 第二条在独立新目录重编该目标. 旧验证器用其对应发行版的 `lean_evidence.py`. 源码改变、原有依赖失效、出现新的遮蔽模块、验证器或环境不同都需要另查, 不能用压缩包、恢复成功或索引代替验证.
 
 保留 `storage/archives` 与 `storage/records` 作为一套. 恢复后, 如不需要压缩副本, 可选“核对重复副本” (`deduplicate`), 仅当已恢复的全部原件仍一致才能确认释放. `empty` 只清空隔离缓存. 两种清空操作都不可撤销. 另做完整备份时包括原项目、工作区、核验输出和相应的运行环境. 工作区内含本地路径和可能未发表的原件, 不随 GitHub 交付.
 
-## 新项目
+## 新项目和旧环境
 
-```text
-mathdesk lean --project P --claim T --targets targets.json --proof proof.md --managed-output
-```
+日常提交无需建立核验目录：在可信的本地工程中开发，工作树和编译输出各自独立；只读依赖可以共享。Git 只收证明、必要依据、[核验说明和可选源码](author-checks.md)。不要把本机 SDK、缓存、诊断日志或 `.olean` 文件当作交付材料。
 
-使用自管输出后, 活跃批次保存在项目上一级的 `MathDesk-evidence/<RUN>`, 与提交计划使用同一工作目录. 原有 `--output PATH` 仍可使用; 已在工作区登记的项目会记下位置. 两者都不指定时只规划, 不编译. 选择“共享与策略”可开启自动归档, 或先运行 `mathdesk storage policy --automatic on` 预览, 再附 `--confirm TOKEN` 确认. 默认关闭. 只处理本次开启之后创建、由 `flow register` 确认接入的同版自管批次. 关闭再开启不会追溯旧批次, 手工指定的输出仍由你选择是否整理. 自定义工作区的登记要传同一 `--workspace`. 有待处理的条件则保留原件, 后续可以手动整理.
-
-## 复用依赖
-
-```text
-mathdesk environment register --name shared --sdk D:/lean/4.35 --packages-from D:/trusted-library
-mathdesk environment list
-```
-
-确认选用自己信任的 SDK 和本机 Git 依赖后, 对第一条附加 `--confirm TOKEN`. `--packages-from` 只取锁文件固定的预编译依赖. 需要同时使用该库自身的已编译模块时改用 `--library`, 同样要求固定的 Git 版本. 不传库时只登记工具链. 登记会运行指定 SDK 的版本查询, 不下载环境, 不改动开发目录. 解除登记用 `environment forget --name shared` 预览及确认, 不删除环境本身.
-
-自管模式在工具链和锁文件唯一匹配时优先使用已有环境. 无法唯一选择时, 核对后传 `--environment shared`. 显式选择也须符合工具链及已有的依赖锁. 用独立、干净的源码目录工作, 不叠加其他 LEAN_PATH、编译器路径或本地构建目录. 在后续 `develop`、`submission` 和 `evidence` 调用中指定同一环境. 两位作者可以共用相同的预编译依赖, 不共享工作树、待编译源码或当次编译输出.
+旧环境记录仍可在存储管理的“归档策略”中查看。需要接续旧的自管批次、登记或移除环境时，使用独立插件的[项目适配器](https://github.com/xsoc1/rigorous-open-math-research/blob/mathdesk-v0.11.0/plugins/lean-verify/skills/lean-verify/references/v2-development.md#author-side-tools)。原工作区要传同一个 `--workspace`。历史批次的归档条件不变：只处理策略开启后创建并完成登记的同版自管批次，已关闭或不满足条件时保留原件。作者说明不能代替恢复所需的机器记录。

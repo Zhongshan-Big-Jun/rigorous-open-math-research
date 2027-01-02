@@ -108,7 +108,7 @@ export function CheckQueue({api}:{api:Actions}){
 		</details>}
 		{!!research?.affected.length&&<div className="gap">所用来源有争议，暂停引用以下结果，待复核原文和下游论证。<Attached api={api} ids={research.affected}/></div>}
 		{current&&<div className="paper-row">
-			{current.status==="planned"?"已列出核验目标":current.status==="checking"?(phase||"等待核验结果"):"核验未完成"}　<Claim api={api} id={current.claim}/>
+			{current.status==="planned"?"作者已列出核验目标":current.status==="checking"?(phase||"等待核验结果"):"核验未完成"}　<Claim api={api} id={current.claim}/>
 			{step&&<div className="run-progress" role="status">
 				<progress aria-label={phase} value={step.done} max={step.total}/>
 				<span>{step.phase==="verify"&&step.done<step.total?"正在核验第 "+(step.done+1)+" 项，共 "+step.total+" 项":
@@ -121,7 +121,7 @@ export function CheckQueue({api}:{api:Actions}){
 		{!!replaced.length&&<details className="paper-row"><summary>已有核验后继的原稿 · {replaced.length}</summary>
 			<p>原稿保留自己的复核等级。引用方核对过声明后，再换用新版。</p>
 			{replaced.map(([key,to])=><div className="bar" key={key}><Claim api={api} id={key}/> → <Claim api={api} id={to}/></div>)}</details>}
-		{!!lean?.debt.length&&<details className="paper-row"><summary>待整项核验 · {lean.debt.length}　<small>按直接引用次数排列</small></summary>
+		{!!lean?.debt.length&&<details className="paper-row"><summary>核验依据待核对 · {lean.debt.length}　<small>按直接引用次数排列</small></summary>
 			{lean.debt.map(d=><div className="bar" key={d.id}><Claim api={api} id={d.id}/><small>{d.uses} 项使用</small></div>)}</details>}
 	</>
 }
