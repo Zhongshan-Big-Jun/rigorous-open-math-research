@@ -1,7 +1,8 @@
 # Stage C formalization protocol
 
-Read this file completely before doing Stage C work. It expands the hard
-Stage C boundary in `SKILL.md`; it does not weaken that boundary.
+Only for explicitly selected legacy Stage C runs. These requirements do not
+apply to ordinary MathDesk contributions. For current manuscripts use an
+[author verification note](author-checks.md).
 
 ## Formalization decision
 

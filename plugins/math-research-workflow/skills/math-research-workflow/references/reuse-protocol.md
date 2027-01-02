@@ -88,12 +88,12 @@ When a parallel sibling run is discovered:
   cross-checked;
 - do not treat an early missing sibling artifact as a reuse miss.
 
-## Lean scaffold requirement
+## Formalization scope
 
-Every new STRICT or partial result must receive a Lean scaffold in the
-project's `lean-proof/` directory (or an explicit `formalization: scaffold`
-record). Scafolds are not formal verification and must never be labelled
-`FORMALLY_VERIFIED`.
+Current projects record what the author actually checked in [the verification
+note](author-checks.md). Lean is optional. If the caller explicitly requests
+the legacy Stage B protocol, record its required scaffold separately. A
+scaffold never counts as a formal verification.
 
 ## Why this protocol
 

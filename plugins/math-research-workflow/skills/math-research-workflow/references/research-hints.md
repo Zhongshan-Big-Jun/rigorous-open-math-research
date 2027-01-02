@@ -44,13 +44,13 @@ Lean is optional. When formalizing, build locally and compare declarations and a
 
 Use [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures), [Palomar](https://palomar-registry.org/) and the project to locate targets and revisions. Compare definitions, full elaborated types, proof bodies, build receipts and #print axioms. Distinguish a placeholder, a special case, a different proof and the claimed route.
 
-Prefer callable library theorems. Only independently confirmed external citations without callable equivalents qualify as named external axioms, never local gaps. Match every submitted claim to its theorem. Require independent blind type readback and checks of sources, library searches and coverage.
+Prefer callable library theorems. Only independently confirmed external citations without callable equivalents qualify as named external axioms, never local gaps. For a separately requested formal review, have an independent reader reconstruct the selected types and check the relevant sources, library searches and scope.
 
 ## resume · Should an interrupted task run again?
 
 Reconcile the original request ID against job records, working tree, artifacts and receipts. Silence is not failure. Check the original before redispatch; unrelated work can continue.
 
-If an artifact exists but verification is missing, resume at verification instead of deriving it again. Check which version any receipt covers.
+If a proof lacks a verification note, record what was actually checked. Check the exact version and scope of any prior review.
 
 ## handoff · What does the next reader need?
 
